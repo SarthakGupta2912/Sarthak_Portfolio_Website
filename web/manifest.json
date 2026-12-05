@@ -1,12 +1,12 @@
 {
-    "name": "Sarthak Gupta — Portfolio",
+    "name": "Sarthak Gupta — Signal in the Dark",
     "short_name": "Sarthak",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#050505",
-    "theme_color": "#00E5FF",
+    "theme_color": "#050505",
     "description": "Portfolio of Sarthak Gupta — Flutter engineer building offline-first products and on-device AI.",
-    "orientation": "portrait-primary",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {

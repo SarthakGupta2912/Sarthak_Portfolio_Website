@@ -1,104 +1,88 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
+    Flutter replaces $FLUTTER_BASE_HREF with the --base-href value at build time.
+    GitHub Pages serves this project from /Sarthak_Portfolio_Website/.
   -->
   <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="dark">
-  <meta name="description" content="Sarthak Gupta — Flutter engineer building offline-first products and on-device AI. Selected builds: Fridge Roulette, LIMS and PathKosh on Google Play.">
   <meta name="theme-color" content="#050505">
-  <meta property="og:title" content="Sarthak Gupta | Portfolio">
-  <meta property="og:description" content="Flutter engineer building offline-first products and on-device AI — Fridge Roulette, LIMS, PathKosh and more.">
-  <meta property="og:type" content="website">
+  <meta name="description" content="Sarthak Gupta — Flutter engineer building offline-first products and on-device AI. Selected builds: Fridge Roulette, LIMS and PathKosh on Google Play.">
+  <meta name="author" content="Sarthak Gupta">
+  <meta name="robots" content="index, follow">
 
-  <!-- iOS meta tags & icons -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Sarthak Gupta">
+  <meta property="og:title" content="Sarthak Gupta | Signal in the Dark">
+  <meta property="og:description" content="Flutter engineer building offline-first products and on-device AI — Fridge Roulette, LIMS, PathKosh and more.">
+  <meta property="og:url" content="https://sarthakgupta2912.github.io/Sarthak_Portfolio_Website/">
+  <meta property="og:image" content="https://sarthakgupta2912.github.io/Sarthak_Portfolio_Website/icons/Icon-512.png">
+  <meta property="og:image:alt" content="Sarthak Gupta — Flutter and on-device AI engineer">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Sarthak Gupta | Signal in the Dark">
+  <meta name="twitter:description" content="Flutter engineer building offline-first products and on-device AI.">
+  <meta name="twitter:image" content="https://sarthakgupta2912.github.io/Sarthak_Portfolio_Website/icons/Icon-512.png">
+
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Sarthak Gupta">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/Icon-180.png">
 
-  <!-- Favicon -->
-  <link rel="icon" type="image/png" href="favicon.png"/>
-
-  <title>Sarthak Gupta | Flutter &amp; On-Device AI Engineer</title>
+  <link rel="icon" type="image/png" href="favicon.png">
   <link rel="manifest" href="manifest.json">
+  <title>Sarthak Gupta | Signal in the Dark</title>
 
-  <!-- Start the two network-heavy dependencies while the bootstrap is still
-       parsing. CanvasKit is served from gstatic, so open its connection first. -->
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
   <link rel="dns-prefetch" href="https://www.gstatic.com">
   <link rel="preload" href="main.dart.js" as="script">
   <link rel="preload" href="flutter_bootstrap.js" as="script">
-  <link rel="preload" href="assets/FontManifest.json" as="fetch" crossorigin>
-  <link rel="preload" href="assets/AssetManifest.bin.json" as="fetch" crossorigin>
   <link rel="preload" href="assets/assets/fonts/Inter-Regular.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="preload" href="assets/assets/fonts/Inter-Medium.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="assets/assets/fonts/Inter-Bold.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="preload" href="assets/assets/fonts/Poppins-Regular.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="assets/assets/fonts/Poppins-Medium.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="preload" href="assets/assets/fonts/Poppins-SemiBold.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="preload" href="assets/fonts/MaterialIcons-Regular.otf" as="font" type="font/otf" crossorigin>
-  <link rel="preload" href="assets/assets/hero_portrait.webp" as="image" fetchpriority="low">
-
-  <script>
-    // Match the loader's Chromium CanvasKit selection so the wasm download can
-    // begin before main.dart.js has initialized. Keep the engine revision in
-    // sync with flutter_bootstrap.js when upgrading Flutter.
-    (function () {
-      var isBlink =
-        navigator.vendor === 'Google Inc.' ||
-        navigator.userAgent.indexOf('Edg/') !== -1;
-      var hasImageCodecs =
-        typeof ImageDecoder !== 'undefined' && isBlink;
-      var hasChromiumBreakIterators =
-        typeof Intl.v8BreakIterator !== 'undefined' &&
-        typeof Intl.Segmenter !== 'undefined';
-
-      if (!hasImageCodecs || !hasChromiumBreakIterators) return;
-
-      var link = document.createElement('link');
-      link.rel = 'preload';
-      link.as = 'fetch';
-      link.crossOrigin = 'anonymous';
-      link.href =
-        'https://www.gstatic.com/flutter-canvaskit/' +
-        '83675ed27633283e7fc296c8bca22e841224c096' +
-        '/chromium/canvaskit.wasm';
-      document.head.appendChild(link);
-
-      var script = document.createElement('link');
-      script.rel = 'preload';
-      script.as = 'script';
-      script.crossOrigin = 'anonymous';
-      script.href =
-        'https://www.gstatic.com/flutter-canvaskit/' +
-        '83675ed27633283e7fc296c8bca22e841224c096' +
-        '/chromium/canvaskit.js';
-      document.head.appendChild(script);
-    })();
-  </script>
 
   <style>
+    @font-face {
+      font-family: "PortfolioInter";
+      src: url("assets/assets/fonts/Inter-Regular.ttf") format("truetype");
+      font-weight: 400;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "PortfolioInter";
+      src: url("assets/assets/fonts/Inter-Bold.ttf") format("truetype");
+      font-weight: 700;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "PortfolioPoppins";
+      src: url("assets/assets/fonts/Poppins-Medium.ttf") format("truetype");
+      font-weight: 500;
+      font-display: swap;
+    }
+
     html,
     body {
       margin: 0;
+      padding: 0;
       height: 100%;
       background: #050505;
+      overscroll-behavior: none;
+    }
+
+    /* The Three.js canvas is a rendering surface only. Let every pointer and
+       wheel event fall through to the Flutter scroll view above it. */
+    flt-platform-view,
+    flt-platform-view * {
+      pointer-events: none !important;
+      cursor: none !important;
     }
 
     #boot-shell {
@@ -109,22 +93,30 @@
       align-items: center;
       justify-content: center;
       overflow: hidden;
+      color: #ededd3;
       background:
-        radial-gradient(circle at 18% 8%, rgba(0, 229, 255, 0.10), transparent 38%),
-        radial-gradient(circle at 92% 82%, rgba(0, 229, 255, 0.05), transparent 32%),
+        radial-gradient(circle at 74% 34%, rgba(200, 255, 61, 0.09), transparent 42%),
+        radial-gradient(circle at 12% 88%, rgba(200, 255, 61, 0.04), transparent 38%),
         #050505;
-      color: #fff;
-      font-family: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-      transition: opacity 360ms ease, visibility 360ms ease;
+      font-family: "PortfolioInter", "Segoe UI", system-ui, sans-serif;
+      transition: opacity 320ms ease, visibility 320ms ease;
     }
 
     #boot-shell::before {
       content: "";
       position: absolute;
       inset: 0;
-      background-image: radial-gradient(rgba(255, 255, 255, 0.10) 1px, transparent 1px);
-      background-size: 34px 34px;
-      opacity: 0.28;
+      background-image: radial-gradient(rgba(237, 237, 227, 0.12) 1px, transparent 1px);
+      background-size: 42px 42px;
+      opacity: 0.16;
+      pointer-events: none;
+    }
+
+    #boot-shell::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, transparent 38%, rgba(5, 5, 5, 0.86) 100%);
       pointer-events: none;
     }
 
@@ -137,141 +129,155 @@
     .boot-inner {
       position: relative;
       z-index: 1;
-      width: min(920px, calc(100vw - 64px));
-      padding: 24px 0;
+      width: min(1040px, calc(100vw - 40px));
+      padding: 32px 0;
     }
 
     .boot-kicker {
       display: flex;
       align-items: center;
       gap: 10px;
-      margin-bottom: 22px;
-      color: #7b7b82;
-      font-family: "Poppins", "Segoe UI", system-ui, sans-serif;
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 1.8px;
+      margin-bottom: 26px;
+      color: #8c8c83;
+      font-family: "PortfolioPoppins", "Segoe UI", system-ui, sans-serif;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 2.4px;
       text-transform: uppercase;
     }
 
     .boot-dot {
-      width: 6px;
-      height: 6px;
+      width: 5px;
+      height: 5px;
       border-radius: 50%;
-      background: #00e5ff;
-      box-shadow: 0 0 14px rgba(0, 229, 255, 0.85);
+      background: #c8ff3d;
+      box-shadow: 0 0 14px rgba(200, 255, 61, 0.8);
     }
 
     .boot-inner h1 {
       margin: 0;
-      font-size: clamp(42px, 7vw, 78px);
+      font-size: clamp(46px, 8vw, 92px);
       font-weight: 700;
-      letter-spacing: -2.5px;
-      line-height: 1.02;
+      letter-spacing: -0.045em;
+      line-height: 0.96;
     }
 
     .boot-inner h1 span {
-      color: #00e5ff;
+      color: #c8ff3d;
     }
 
     .boot-inner p {
       max-width: 620px;
-      margin: 20px 0 0;
-      color: #8a8a92;
-      font-size: clamp(14px, 1.5vw, 18px);
+      margin: 22px 0 0;
+      color: #8c8c83;
+      font-size: clamp(14px, 1.5vw, 17px);
       line-height: 1.65;
     }
 
     .boot-stack {
       margin-top: 30px;
-      color: #5e5e66;
-      font-family: "Poppins", "Segoe UI", system-ui, sans-serif;
-      font-size: 10px;
+      color: #4c4c47;
+      font-family: "PortfolioPoppins", "Segoe UI", system-ui, sans-serif;
+      font-size: 9px;
       font-weight: 500;
       letter-spacing: 2.6px;
-      white-space: nowrap;
+      text-transform: uppercase;
     }
 
     .boot-stack i {
-      padding: 0 7px;
-      color: #34343a;
+      padding: 0 8px;
+      color: #2c2c28;
       font-style: normal;
     }
 
     .boot-progress {
-      width: min(280px, 60vw);
+      width: min(300px, 68vw);
       height: 2px;
       margin-top: 38px;
       overflow: hidden;
-      border-radius: 2px;
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(237, 237, 227, 0.08);
     }
 
     .boot-progress span {
       display: block;
-      width: 38%;
+      width: 36%;
       height: 100%;
-      border-radius: inherit;
-      background: linear-gradient(90deg, transparent, #00e5ff, transparent);
-      animation: boot-slide 1.35s ease-in-out infinite;
+      background: linear-gradient(90deg, transparent, #c8ff3d, transparent);
+      animation: boot-slide 1.2s ease-in-out infinite;
+    }
+
+    .boot-meta {
+      position: absolute;
+      left: 24px;
+      right: 24px;
+      bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      color: #34342f;
+      font-family: "PortfolioPoppins", "Segoe UI", system-ui, sans-serif;
+      font-size: 8px;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
     }
 
     @keyframes boot-slide {
-      0% { transform: translateX(-110%); }
-      100% { transform: translateX(370%); }
+      0% { transform: translateX(-120%); }
+      100% { transform: translateX(380%); }
     }
 
     @media (max-width: 600px) {
-      .boot-inner {
-        width: calc(100vw - 40px);
-      }
-
-      .boot-kicker {
-        margin-bottom: 18px;
-      }
-
-      .boot-inner p {
-        margin-top: 16px;
-      }
-
-      .boot-stack {
-        margin-top: 24px;
-        letter-spacing: 1.8px;
-      }
-
-      .boot-progress {
-        margin-top: 30px;
-      }
+      .boot-kicker { margin-bottom: 18px; }
+      .boot-inner p { margin-top: 16px; }
+      .boot-progress { margin-top: 28px; }
+      .boot-meta { display: none; }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      #boot-shell {
-        transition: none;
-      }
-
-      .boot-progress span {
-        width: 100%;
-        animation: none;
-      }
+      #boot-shell { transition: none; }
+      .boot-progress span { width: 100%; animation: none; }
     }
   </style>
+
+  <script>
+    // Read by the Dart quality probe before the engine is created.
+    (function () {
+      try {
+        var canvas = document.createElement('canvas');
+        window.__sgWebgl2 = !!(
+          window.WebGL2RenderingContext &&
+          canvas.getContext('webgl2')
+        );
+      } catch (error) {
+        window.__sgWebgl2 = false;
+      }
+    })();
+  </script>
 </head>
 <body>
-  <div id="boot-shell" role="status" aria-label="Loading Sarthak Gupta's portfolio">
+  <div id="boot-shell" role="status" aria-live="polite" aria-label="Loading Sarthak Gupta's portfolio">
     <div class="boot-inner">
-      <div class="boot-kicker"><span class="boot-dot"></span> Portfolio / 2026</div>
+      <div class="boot-kicker"><span class="boot-dot"></span> Acquiring signal / Portfolio 2026</div>
       <h1>Sarthak Gupta<span>.</span></h1>
       <p>Flutter engineer building offline-first products and on-device AI.</p>
-      <div class="boot-stack">FLUTTER <i>·</i> DART <i>·</i> AI <i>·</i> UNITY</div>
+      <div class="boot-stack">Flutter <i>·</i> Dart <i>·</i> AI <i>·</i> Unity</div>
       <div class="boot-progress"><span></span></div>
+    </div>
+    <div class="boot-meta">
+      <span>00 — 05</span>
+      <span>Local assets / no trackers</span>
     </div>
   </div>
 
   <noscript>
-    <div style="position:fixed;inset:0;display:grid;place-items:center;padding:24px;background:#050505;color:#fff;font-family:system-ui,sans-serif;text-align:center;">
-      <div>
-        <h1 style="margin:0 0 12px;">Sarthak Gupta</h1>
-        <p style="color:#8a8a92;">This portfolio needs JavaScript. Please enable it to view the interactive version.</p>
+    <div style="position:fixed;inset:0;display:grid;place-items:center;padding:24px;background:#050505;color:#ededd3;font-family:system-ui,sans-serif;text-align:center;">
+      <div style="max-width:520px;">
+        <h1 style="margin:0 0 12px;font-size:40px;">Sarthak Gupta</h1>
+        <p style="color:#8c8c83;line-height:1.7;">Flutter engineer building offline-first products and on-device AI. This portfolio needs JavaScript for the interactive version.</p>
+        <p style="color:#8c8c83;line-height:1.7;">
+          <a href="mailto:sarthakgupta2912@gmail.com" style="color:#c8ff3d;">Email</a> ·
+          <a href="https://github.com/SarthakGupta2912" style="color:#c8ff3d;">GitHub</a> ·
+          <a href="https://www.linkedin.com/in/sarthakgupta2912/" style="color:#c8ff3d;">LinkedIn</a>
+        </p>
       </div>
     </div>
   </noscript>
@@ -288,19 +294,19 @@
         shell.classList.add('is-hidden');
         window.setTimeout(function () {
           if (shell.parentNode) shell.parentNode.removeChild(shell);
-        }, 420);
+        }, 380);
       }
 
       window.addEventListener('flutter-first-frame', hideShell, { once: true });
 
-      // Safety net: if the Flutter event is ever missed, do not leave the
-      // loading shell covering an already-painted app.
+      // Safety net if the first-frame event is ever missed.
       window.setTimeout(function () {
         if (document.querySelector('flt-glass-pane')) hideShell();
       }, 10000);
     })();
   </script>
 
+  <script src="gles_bindings.js"></script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
