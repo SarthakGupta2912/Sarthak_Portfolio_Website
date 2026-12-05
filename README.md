@@ -25,7 +25,8 @@ content stays readable, selectable, and accessible while the camera moves.
 - [`three_js`](https://pub.dev/packages/three_js) for the WebGL scene
 - `flutter_angle` for the WebGL platform view
 - `url_launcher` for outbound links
-- Locally bundled Inter + Poppins fonts (no runtime font CDN requests)
+- Locally bundled Inter + Poppins + arrow-symbol fonts, plus a local CanvasKit
+  build: no runtime font, script, or WebAssembly requests leave this origin
 - GitHub Actions → GitHub Pages
 
 ## Performance
@@ -57,8 +58,11 @@ flutter run -d chrome
 ## Build
 
 ```bash
-flutter build web --release --base-href /Sarthak_Portfolio_Website/
+flutter build web --release --base-href /Sarthak_Portfolio_Website/ --no-web-resources-cdn
 ```
+
+`--no-web-resources-cdn` keeps CanvasKit inside `build/web/canvaskit`, so the
+deployed site has no dependency on `www.gstatic.com`.
 
 Serve the result with any static server, for example:
 
@@ -89,7 +93,21 @@ link factual — the page intentionally shows only verifiable information.
   auto-downgrades after two seconds below ~45 fps.
 - **Reduced motion** — respected; camera damping and particle motion are
   minimised.
-- **No WebGL** — a static 2D fallback keeps all content available.
+- **No WebGL** — WebGL2 is probed at startup; privacy browsers that block it
+  get the static 2D backdrop with every section and link intact.
+
+## Browser support
+
+- Current Chrome, Edge, Brave, Firefox and Safari are supported. The 3D scene
+  needs WebGL2; everything else falls back to the 2D poster automatically.
+- The app ships its own CanvasKit, fonts and symbols, and deliberately does not
+  register Flutter's legacy service worker. That removes the two common causes
+  of a blank page in Brave/Safari (blocked third-party assets and a stale cached
+  build).
+- If the engine cannot start at all, `web/index.html` reveals a plain-HTML
+  profile with the real email, GitHub, LinkedIn and build list. Internet
+  Explorer is not supported by Flutter, but it now gets that readable page
+  instead of a blank one.
 
 ## Deployment
 
@@ -126,7 +144,7 @@ environment and the `pages` concurrency group.
 ### Local production build
 
 ```bash
-flutter build web --release --base-href /Sarthak_Portfolio_Website/
+flutter build web --release --base-href /Sarthak_Portfolio_Website/ --no-web-resources-cdn
 cp build/web/index.html build/web/404.html
 touch build/web/.nojekyll
 ```

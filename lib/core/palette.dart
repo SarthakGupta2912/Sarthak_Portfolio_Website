@@ -18,6 +18,10 @@ abstract final class Palette {
 }
 
 abstract final class Type {
+  /// Locally bundled arrow glyphs. Keeping this in the fallback chain stops
+  /// CanvasKit from requesting a symbols font from Google Fonts at runtime.
+  static const _fallback = <String>['PortfolioSymbols'];
+
   static TextStyle display({
     double size = 64,
     FontWeight weight = FontWeight.w700,
@@ -27,6 +31,7 @@ abstract final class Type {
   }) {
     return TextStyle(
       fontFamily: 'Inter',
+      fontFamilyFallback: _fallback,
       fontSize: size,
       fontWeight: weight,
       color: color,
@@ -43,6 +48,7 @@ abstract final class Type {
   }) {
     return TextStyle(
       fontFamily: 'Inter',
+      fontFamilyFallback: _fallback,
       fontSize: size,
       color: color,
       height: height,
@@ -59,6 +65,7 @@ abstract final class Type {
   }) {
     return TextStyle(
       fontFamily: 'Poppins',
+      fontFamilyFallback: _fallback,
       fontSize: size,
       color: color,
       fontWeight: weight,
@@ -75,6 +82,7 @@ abstract final class Type {
   }) {
     return TextStyle(
       fontFamily: 'Poppins',
+      fontFamilyFallback: _fallback,
       fontSize: size,
       color: color,
       fontWeight: weight,

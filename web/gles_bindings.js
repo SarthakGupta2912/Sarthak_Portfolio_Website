@@ -7,8 +7,11 @@ function glCanvas(canvas,options) {
   document.body.appendChild(canvas);
   const glp = canvas.getContext("webgl2",options);
   if (!glp) {
-    alert("Your browser does not support WebGL 2.");
-    return;
+    // Never block the page with alert(): the Dart side detects the missing
+    // context and switches to the 2D poster. Some privacy browsers disable
+    // WebGL2 for fingerprinting reasons.
+    console.warn("flutter_angle: WebGL2 unavailable, using 2D mode.");
+    return null;
   }
   console.log("WebGL2 context created successfully!");
 

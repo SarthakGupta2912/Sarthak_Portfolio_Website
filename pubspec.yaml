@@ -45,6 +45,12 @@ flutter:
           weight: 500
         - asset: assets/fonts/Poppins-SemiBold.ttf
           weight: 600
+    # Arrow glyphs (↗) are not in Inter/Poppins. Shipping a 2 KB subset keeps
+    # them local instead of letting CanvasKit fetch Noto Sans Symbols from
+    # fonts.gstatic.com, which strict browser shields can block.
+    - family: PortfolioSymbols
+      fonts:
+        - asset: assets/fonts/PortfolioSymbols.ttf
     # CanvasKit always loads a "Roboto" default fallback from gstatic unless
     # the manifest already provides one. Point that family at our local Inter
     # files so a normal visit never needs the extra 62 KB CDN request.

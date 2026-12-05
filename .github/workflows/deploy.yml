@@ -42,7 +42,7 @@ jobs:
         run: flutter test
 
       - name: Build web
-        run: flutter build web --release --base-href ${{ env.BASE_HREF }}
+        run: flutter build web --release --base-href ${{ env.BASE_HREF }} --no-web-resources-cdn
 
       - name: Configure Pages
         uses: actions/configure-pages@v5

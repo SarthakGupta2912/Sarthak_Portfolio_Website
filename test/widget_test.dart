@@ -63,10 +63,7 @@ void main() {
 
     expect(find.byType(AboutSection), findsOneWidget);
     expect(find.text('Offline-first by default.'), findsOneWidget);
-    expect(
-      find.textContaining('BigVision Software Services'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('BigVision Software Services'), findsOneWidget);
   });
 
   testWidgets('navigation reveals the builds and opens a case file', (
@@ -107,7 +104,10 @@ void main() {
 
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
-    expect(find.textContaining('offline-first', findRichText: true), findsOneWidget);
+    expect(
+      find.textContaining('offline-first', findRichText: true),
+      findsOneWidget,
+    );
   });
 
   testWidgets('the offline switch pauses the scene and shows a badge', (
@@ -136,11 +136,29 @@ void main() {
     expect(find.text('DEV / SIGNAL'), findsNothing);
   });
 
-  for (final size in const [
-    Size(360, 800),
-    Size(768, 1024),
-    Size(1440, 900),
-  ]) {
+  testWidgets('build cards share one height and width on desktop', (
+    WidgetTester tester,
+  ) async {
+    await _pumpSite(tester);
+    await _openStation(tester, 'projects');
+
+    const titles = ['Fridge Roulette', 'LIMS', 'PathKosh', 'More on GitHub'];
+    final sizes = [
+      for (final title in titles)
+        tester.getSize(find.byKey(ValueKey('project-card-$title'))),
+    ];
+
+    expect(
+      sizes.every((size) => (size.width - sizes.first.width).abs() < 0.5),
+      isTrue,
+    );
+    expect(
+      sizes.every((size) => (size.height - sizes.first.height).abs() < 0.5),
+      isTrue,
+    );
+  });
+
+  for (final size in const [Size(360, 800), Size(768, 1024), Size(1440, 900)]) {
     testWidgets(
       'lays out every station at ${size.width.toInt()}x${size.height.toInt()}',
       (WidgetTester tester) async {

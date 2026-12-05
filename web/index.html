@@ -38,8 +38,8 @@
   <link rel="manifest" href="manifest.json">
   <title>Sarthak Gupta | Signal in the Dark</title>
 
-  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-  <link rel="dns-prefetch" href="https://www.gstatic.com">
+  <!-- No third-party runtime requests: CanvasKit, fonts and the 3D scene are
+       all served from this origin. -->
   <link rel="preload" href="main.dart.js" as="script">
   <link rel="preload" href="flutter_bootstrap.js" as="script">
   <link rel="preload" href="assets/assets/fonts/Inter-Regular.ttf" as="font" type="font/ttf" crossorigin>
@@ -124,6 +124,93 @@
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
+    }
+
+    /* Plain-HTML fallback for browsers that cannot run the Flutter engine
+       (for example Internet Explorer) or that fail to boot it. It uses only
+       real profile links and never depends on JavaScript beyond the toggle. */
+    #static-fallback {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 10000;
+      display: none;
+      overflow: auto;
+      padding: 40px 24px;
+      color: #ededd3;
+      background: #050505;
+      font-family: "PortfolioInter", "Segoe UI", system-ui, sans-serif;
+    }
+
+    #static-fallback.is-visible {
+      display: block;
+    }
+
+    .fallback-inner {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      padding-top: 6vh;
+    }
+
+    .fallback-kicker {
+      margin-bottom: 22px;
+      color: #8c8c83;
+      font-family: "PortfolioPoppins", "Segoe UI", system-ui, sans-serif;
+      font-size: 10px;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+    }
+
+    .fallback-kicker span {
+      color: #c8ff3d;
+    }
+
+    #static-fallback h1 {
+      margin: 0;
+      font-size: 56px;
+      font-weight: 700;
+      letter-spacing: -0.045em;
+      line-height: 0.98;
+    }
+
+    #static-fallback h1 span {
+      color: #c8ff3d;
+    }
+
+    #static-fallback p {
+      margin: 18px 0 0;
+      color: #8c8c83;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    .fallback-links {
+      margin-top: 26px;
+    }
+
+    .fallback-links a,
+    .fallback-try a {
+      display: inline-block;
+      margin: 0 18px 10px 0;
+      padding-bottom: 3px;
+      color: #c8ff3d;
+      border-bottom: 1px solid #2c2c28;
+      text-decoration: none;
+      font-size: 13px;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+    }
+
+    .fallback-links a:hover,
+    .fallback-try a:hover {
+      border-bottom-color: #c8ff3d;
+    }
+
+    .fallback-try {
+      margin-top: 26px;
     }
 
     .boot-inner {
@@ -252,6 +339,26 @@
       }
     })();
   </script>
+
+  <script>
+    // Retire Flutter's legacy service worker and its caches. A stale cached
+    // build is a common blank-page cause after a redeploy in Safari/Brave, and
+    // this portfolio does not need offline app caching.
+    (function () {
+      if (!('serviceWorker' in navigator)) return;
+      navigator.serviceWorker.getRegistrations().then(function (registrations) {
+        if (!registrations.length) return;
+        for (var i = 0; i < registrations.length; i++) {
+          registrations[i].unregister();
+        }
+        if (window.caches && caches.keys) {
+          caches.keys().then(function (keys) {
+            for (var j = 0; j < keys.length; j++) caches.delete(keys[j]);
+          });
+        }
+      }).catch(function () {});
+    })();
+  </script>
 </head>
 <body>
   <div id="boot-shell" role="status" aria-live="polite" aria-label="Loading Sarthak Gupta's portfolio">
@@ -265,6 +372,22 @@
     <div class="boot-meta">
       <span>00 — 05</span>
       <span>Local assets / no trackers</span>
+    </div>
+  </div>
+
+  <div id="static-fallback" aria-hidden="true">
+    <div class="fallback-inner">
+      <div class="fallback-kicker"><span>Signal in the dark</span> / Portfolio 2026</div>
+      <h1>Sarthak Gupta<span>.</span></h1>
+      <p>Flutter engineer building offline-first products and on-device AI.</p>
+      <p>The interactive 3D version needs a current browser with JavaScript and WebAssembly enabled. You can still reach me and the builds directly:</p>
+      <p class="fallback-links">
+        <a href="mailto:sarthakgupta2912@gmail.com">Email</a>
+        <a href="https://github.com/SarthakGupta2912">GitHub</a>
+        <a href="https://www.linkedin.com/in/sarthakgupta2912/">LinkedIn</a>
+      </p>
+      <p>Selected builds: Fridge Roulette — on-device AI cooking game for kids; LIMS — offline-first billing and local shop ordering; PathKosh — AI skill trees for any learning goal, live on Google Play.</p>
+      <p class="fallback-try"><a href="">Reload the interactive site</a></p>
     </div>
   </div>
 
@@ -285,28 +408,87 @@
   <script>
     (function () {
       var shell = document.getElementById('boot-shell');
-      if (!shell) return;
+      var fallback = document.getElementById('static-fallback');
+      var booted = false;
 
-      var hidden = false;
-      function hideShell() {
-        if (hidden) return;
-        hidden = true;
+      function removeShell() {
+        if (!shell) return;
         shell.classList.add('is-hidden');
         window.setTimeout(function () {
           if (shell.parentNode) shell.parentNode.removeChild(shell);
         }, 380);
       }
 
-      window.addEventListener('flutter-first-frame', hideShell, { once: true });
+      function hideFallback() {
+        if (!fallback) return;
+        fallback.className = '';
+        fallback.setAttribute('aria-hidden', 'true');
+      }
 
-      // Safety net if the first-frame event is ever missed.
+      window.__sgShowFallback = function () {
+        if (booted) return;
+        if (shell) shell.style.display = 'none';
+        if (fallback) {
+          fallback.className = 'is-visible';
+          fallback.setAttribute('aria-hidden', 'false');
+        }
+      };
+
+      window.addEventListener('flutter-first-frame', function () {
+        booted = true;
+        removeShell();
+        hideFallback();
+      }, { once: true });
+
+      // Never leave a blank page or an endless boot screen: if the engine has
+      // not produced a frame, show the readable static version instead.
       window.setTimeout(function () {
-        if (document.querySelector('flt-glass-pane')) hideShell();
-      }, 10000);
+        if (!booted && !document.querySelector('flt-glass-pane')) {
+          window.__sgShowFallback();
+        }
+      }, 12000);
+
+      window.addEventListener('error', function (event) {
+        if (booted || !event) return;
+        if (event.target && event.target !== window) return;
+        window.__sgShowFallback();
+      });
+      window.addEventListener('unhandledrejection', function () {
+        if (!booted) window.__sgShowFallback();
+      });
+    })();
+  </script>
+
+  <script nomodule>
+    // Internet Explorer and other pre-module browsers cannot run Flutter's web
+    // engine at all. Show the static profile immediately instead of a blank
+    // page. Modern browsers ignore this block.
+    (function () {
+      var shell = document.getElementById('boot-shell');
+      if (shell) shell.style.display = 'none';
+      var fallback = document.getElementById('static-fallback');
+      if (fallback) {
+        fallback.className = 'is-visible';
+        fallback.setAttribute('aria-hidden', 'false');
+      }
     })();
   </script>
 
   <script src="gles_bindings.js"></script>
-  <script src="flutter_bootstrap.js" async></script>
+  <script>
+    // Load the engine only when the browser can actually run it.
+    (function () {
+      var supported = window.WebAssembly && window.Promise && window.fetch &&
+          !document.documentMode;
+      if (!supported) {
+        if (window.__sgShowFallback) window.__sgShowFallback();
+        return;
+      }
+      var script = document.createElement('script');
+      script.src = 'flutter_bootstrap.js';
+      script.async = true;
+      document.body.appendChild(script);
+    })();
+  </script>
 </body>
 </html>

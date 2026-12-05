@@ -18,12 +18,27 @@ class ProjectsSection extends StatelessWidget {
         final gutter = contentGutter(width);
         final twoUp = width >= 1040;
         final gap = 16.0;
-        final columnWidth = twoUp ? (width - gutter * 2 - gap) / 2 : width - gutter * 2;
+        final columnWidth = twoUp
+            ? (width - gutter * 2 - gap) / 2
+            : width - gutter * 2;
         final titleSize = width >= 1000 ? 54.0 : (width >= 640 ? 44.0 : 34.0);
+
+        Widget card(int index) => _ProjectCard(
+          key: ValueKey(
+            'project-card-${PortfolioContent.projects[index].title}',
+          ),
+          index: index,
+          project: PortfolioContent.projects[index],
+        );
 
         return ContentScrim(
           child: Padding(
-            padding: EdgeInsets.fromLTRB(gutter, contentTop(width), gutter, 110),
+            padding: EdgeInsets.fromLTRB(
+              gutter,
+              contentTop(width),
+              gutter,
+              110,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -35,10 +50,7 @@ class ProjectsSection extends StatelessWidget {
                     Expanded(
                       child: Text(
                         'Selected builds.',
-                        style: Type.display(
-                          size: titleSize,
-                          tracking: -0.035,
-                        ),
+                        style: Type.display(size: titleSize, tracking: -0.035),
                       ),
                     ),
                     if (width >= 760)
@@ -58,23 +70,54 @@ class ProjectsSection extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 38),
-                Wrap(
-                  spacing: gap,
-                  runSpacing: gap,
-                  children: [
-                    for (var i = 0; i < PortfolioContent.projects.length; i++)
-                      SizedBox(
-                        width: columnWidth,
-                        child: _ProjectCard(
-                          key: ValueKey(
-                            'project-card-${PortfolioContent.projects[i].title}',
+                if (twoUp)
+                  // One IntrinsicHeight around all rows lets every card in the
+                  // grid share the tallest card's height, so the paired builds
+                  // always look like equal tiles. The flexible rows split that
+                  // height evenly; the gap stays a fixed, non-flex child.
+                  IntrinsicHeight(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (
+                          var start = 0;
+                          start < PortfolioContent.projects.length;
+                          start += 2
+                        ) ...[
+                          if (start > 0) SizedBox(height: gap),
+                          Expanded(
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Expanded(child: card(start)),
+                                SizedBox(width: gap),
+                                Expanded(
+                                  child:
+                                      start + 1 <
+                                          PortfolioContent.projects.length
+                                      ? card(start + 1)
+                                      : const SizedBox.shrink(),
+                                ),
+                              ],
+                            ),
                           ),
-                          index: i,
-                          project: PortfolioContent.projects[i],
-                        ),
-                      ),
-                  ],
-                ),
+                        ],
+                      ],
+                    ),
+                  )
+                else
+                  Column(
+                    children: [
+                      for (
+                        var i = 0;
+                        i < PortfolioContent.projects.length;
+                        i++
+                      ) ...[
+                        if (i > 0) SizedBox(height: gap),
+                        SizedBox(width: columnWidth, child: card(i)),
+                      ],
+                    ],
+                  ),
                 const SizedBox(height: 26),
                 Row(
                   children: [
@@ -87,7 +130,8 @@ class ProjectsSection extends StatelessWidget {
                     const SizedBox(width: 12),
                     _TextAction(
                       label: 'All repositories ↗',
-                      onTap: () => openExternal(PortfolioContent.profile.github),
+                      onTap: () =>
+                          openExternal(PortfolioContent.profile.github),
                     ),
                   ],
                 ),
@@ -101,11 +145,7 @@ class ProjectsSection extends StatelessWidget {
 }
 
 class _ProjectCard extends StatefulWidget {
-  const _ProjectCard({
-    super.key,
-    required this.index,
-    required this.project,
-  });
+  const _ProjectCard({super.key, required this.index, required this.project});
 
   final int index;
   final ProjectEntry project;
@@ -168,11 +208,7 @@ class _ProjectCardState extends State<_ProjectCard> {
                   const SizedBox(height: 7),
                   Text(
                     project.tagline,
-                    style: Type.body(
-                      size: 13,
-                      color: accent,
-                      height: 1.4,
-                    ),
+                    style: Type.body(size: 13, color: accent, height: 1.4),
                   ),
                   const SizedBox(height: 16),
                   Text(
