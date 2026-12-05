@@ -119,10 +119,27 @@ class PortfolioController extends ChangeNotifier {
     pointerY = y.clamp(-1.0, 1.0);
   }
 
+  /// Receives elapsed seconds between completed scene renders on web (and
+  /// animation ticks on native platforms). Measuring completed renders avoids
+  /// treating a fast requestAnimationFrame clock as a fast renderer.
+  /// Receives animation ticks on native platforms.
   void onFrameStats(double dt) {
-    if (dt <= 0 || dt > 1) return;
+    if (dt <= 0 || dt > 1 || !dt.isFinite) return;
+    _recordFrameStats(dt);
+  }
+
+  /// Receives elapsed seconds between completed scene renders on web.
+  /// Measuring completed renders avoids treating a fast requestAnimationFrame
+  /// clock as a fast renderer. Long render stalls count as stalls too.
+  void onRenderStats(double dt) {
+    if (dt <= 0 || !dt.isFinite) return;
+    _recordFrameStats(dt.clamp(0.0, 5.0));
+  }
+
+  void _recordFrameStats(double dt) {
     final instant = 1 / dt;
-    _fps = _fps * 0.9 + instant * 0.1;
+    final response = 1 - math.exp(-dt / 0.25);
+    _fps += (instant - _fps) * response;
     if (_offline || _sceneFailed || !_bootComplete || !_sceneReady) return;
     if (_fps < 45) {
       _slowFor += dt;
@@ -139,7 +156,7 @@ class PortfolioController extends ChangeNotifier {
       // hold a usable rate, stop painting it and hand the visitor the static
       // edition. This is the escape hatch for software WebGL (Brave with
       // hardware acceleration off) and for weak integrated GPUs.
-      if (_tier == QualityTier.low && _fps < 26 && !pageIsHidden()) {
+      if (_tier == QualityTier.low && _fps < 35 && !pageIsHidden()) {
         _slowAtLowFor += dt;
         if (_slowAtLowFor >= 4.0 && !_liteRequested && _autoLite) {
           _liteRequested = true;

@@ -33,6 +33,8 @@ class _PortfolioSceneState extends State<PortfolioScene>
   bool _paused = false;
   bool _hidden = false;
   bool _frameInFlight = false;
+  final Stopwatch _renderClock = Stopwatch()..start();
+  int? _lastCompletedRenderMicros;
   QualityTier _appliedTier = QualityTier.low;
   bool _appliedOffline = false;
   double _appliedScale = -1;
@@ -117,12 +119,21 @@ class _PortfolioSceneState extends State<PortfolioScene>
     if (world == null || texture == null) return;
     _frameInFlight = true;
     try {
-      widget.controller.onFrameStats(dt);
       world.update(dt);
       engine
           .render(engine.scene, engine.camera, texture, dt)
           .catchError((Object _) {})
-          .whenComplete(() => _frameInFlight = false);
+          .whenComplete(() {
+            final completedAt = _renderClock.elapsedMicroseconds;
+            final previousCompletion = _lastCompletedRenderMicros;
+            _lastCompletedRenderMicros = completedAt;
+            _frameInFlight = false;
+            if (previousCompletion != null) {
+              final renderInterval =
+                  (completedAt - previousCompletion) / 1000000;
+              widget.controller.onRenderStats(renderInterval);
+            }
+          });
     } catch (_) {
       _frameInFlight = false;
     }
@@ -168,11 +179,7 @@ class _PortfolioSceneState extends State<PortfolioScene>
     // anything other than 1.
     final resize = _engine.angle?.resize(
       texture,
-      AngleOptions(
-        width: width.round(),
-        height: height.round(),
-        dpr: scale,
-      ),
+      AngleOptions(width: width.round(), height: height.round(), dpr: scale),
     );
     renderer
       ..setPixelRatio(scale)
@@ -185,11 +192,13 @@ class _PortfolioSceneState extends State<PortfolioScene>
     final controller = widget.controller;
     if (controller.sceneFailed) {
       _loop.stop();
+      _lastCompletedRenderMicros = null;
       return;
     }
     if (controller.tier != _appliedTier) {
       _appliedTier = controller.tier;
       _world?.applyProfile(controller.profile);
+      _lastCompletedRenderMicros = null;
       unawaited(_applyRenderScale(force: true));
     }
     if (controller.offline != _appliedOffline) {
@@ -200,11 +209,11 @@ class _PortfolioSceneState extends State<PortfolioScene>
 
   void _syncPause({bool force = false}) {
     if (!_ready) return;
-    final shouldPause = _hidden ||
-        widget.controller.offline ||
-        widget.controller.sceneFailed;
+    final shouldPause =
+        _hidden || widget.controller.offline || widget.controller.sceneFailed;
     if (!force && shouldPause == _paused) return;
     _paused = shouldPause;
+    if (shouldPause) _lastCompletedRenderMicros = null;
     _engine.pause = shouldPause;
     if (SceneLoop.supported) {
       if (shouldPause) {
@@ -241,8 +250,6 @@ class _PortfolioSceneState extends State<PortfolioScene>
 
   @override
   Widget build(BuildContext context) {
-    return RepaintBoundary(
-      child: IgnorePointer(child: _engine.build()),
-    );
+    return RepaintBoundary(child: IgnorePointer(child: _engine.build()));
   }
 }

@@ -91,7 +91,7 @@ link factual — the page intentionally shows only verifiable information.
 - **Quality** — `HIGH` / `MEDIUM` / `LOW` are selected from device hints,
   `?tier=low` (or `medium` / `high`) overrides it, and the renderer
   auto-downgrades after two seconds below ~45 fps. If `LOW` still cannot hold
-  ~26 fps, the app automatically reloads into the static Lite edition.
+  ~35 fps, the app automatically reloads into the static Lite edition.
 - **Reduced motion** — respected; camera damping and particle motion are
   minimised.
 - **No WebGL** — WebGL2 and the GL renderer are probed before Flutter boots.
@@ -105,16 +105,15 @@ link factual — the page intentionally shows only verifiable information.
 
 ## Browser support
 
-- Current Chrome, Edge, Firefox and Safari run the full 3D site. Brave shows the
-  complete static Lite edition by default to prioritize smoothness; the note at
-  the top links to the interactive version, and performance guards switch back
-  to Lite if the interactive version is slow.
+- Current Chrome, Edge, Brave, Firefox and Safari run the full 3D site when
+  WebGL is available. Brave is not forced into Lite; it boots the same
+  interactive experience as Chrome.
 - The 3D scene needs WebGL2. Browsers with only WebGL1 still run Flutter and get
   the 2D poster backdrop; browsers with no WebGL at all get the Lite edition.
-- Two independent guards protect smoothness: the app downgrades `HIGH` →
-  `MEDIUM` → `LOW`, then reloads into Lite if the scene stays under ~26 fps,
-  while the page itself measures real animation cadence at idle and during
-  scrolling and switches to Lite if it stays under ~24 fps.
+- The app downgrades `HIGH` → `MEDIUM` → `LOW` based on completed scene-render
+  intervals, then switches to Lite if the scene stays under ~35 fps. The page
+  also measures animation cadence at idle and during scrolling and switches to
+  Lite if it stays under ~24 fps.
 - The app ships its own CanvasKit, fonts and symbols, and deliberately does not
   register Flutter's legacy service worker. That removes the two common causes
   of a blank page in Brave/Safari (blocked third-party assets and a stale cached
@@ -122,7 +121,7 @@ link factual — the page intentionally shows only verifiable information.
 - `web/index.html` contains a complete static copy of the portfolio (hero,
   profile, experience, builds, skills, endgame, contact and every real link).
   It is used for Internet Explorer, browsers without WebAssembly, disabled or
-  software-only WebGL, Brave, a failed engine boot, and anytime the page cannot
+  software-only WebGL, a failed engine boot, and anytime the page cannot
   hold a usable frame rate.
 
 ## Deployment

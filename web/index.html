@@ -1047,9 +1047,6 @@
         } else if (why === 'software') {
           intro = '<strong>Lightweight edition.</strong> This browser is drawing WebGL in software, which makes the 3D scene very slow. ' +
             'Turn on hardware acceleration for the full experience, then ';
-        } else if (why === 'brave') {
-          intro = '<strong>Lightweight edition.</strong> Brave is detected, so this smooth static version is shown by default. ' +
-            'For the 3D scene, keep hardware acceleration on in Brave settings, then ';
         } else if (why === 'slow') {
           intro = '<strong>Lightweight edition.</strong> The 3D scene did not hold a usable frame rate on this device, so this faster version took over. You can ';
         } else if (why === 'boot') {
@@ -1234,6 +1231,10 @@
               : gl.getParameter(gl.RENDERER);
             out.renderer = String(renderer || '');
             out.software = /swiftshader|software|basic render|llvmpipe|softpipe|mesa offscreen/i.test(out.renderer);
+            // Do not keep a throwaway GL context alive while Flutter and
+            // flutter_angle create their own contexts.
+            var loseContext = gl.getExtension('WEBGL_lose_context');
+            if (loseContext) loseContext.loseContext();
           }
         } catch (error) {
           // Treat a throwing getContext as unavailable.
@@ -1307,13 +1308,9 @@
       }
 
       var force = !!(params && params.get('force') === '1');
-      var wantsApp = !!(
-        params &&
-        (params.get('debug') === '1' || params.get('tier') !== null)
-      );
       var attempt = 0;
 
-      function decide(isBrave) {
+      function decide() {
         var state = probeGL();
         window.__sgWebgl2 = state.webgl2;
         window.__sgSoftwareGL = state.software;
@@ -1322,7 +1319,7 @@
         if (!hasWebGL && attempt < 3) {
           attempt += 1;
           window.setTimeout(function () {
-            decide(isBrave);
+            decide();
           }, 180);
           return;
         }
@@ -1345,39 +1342,10 @@
           }
           return;
         }
-        // The reported Brave setup remains slow even with hardware
-        // acceleration enabled. Keep the complete static edition as the
-        // predictable default; visitors can opt into the interactive version,
-        // and performance guards still catch it if that version is slow.
-        if (isBrave && !wantsApp) {
-          showLite('brave');
-          return;
-        }
         boot();
       }
 
-      function isBraveBrowser() {
-        return new Promise(function (resolve) {
-          try {
-            if (navigator.brave && typeof navigator.brave.isBrave === 'function') {
-              navigator.brave.isBrave().then(
-                function (value) {
-                  resolve(!!value);
-                },
-                function () {
-                  resolve(false);
-                }
-              );
-            } else {
-              resolve(false);
-            }
-          } catch (error) {
-            resolve(false);
-          }
-        });
-      }
-
-      isBraveBrowser().then(decide);
+      decide();
     })();
   </script>
 </body>
