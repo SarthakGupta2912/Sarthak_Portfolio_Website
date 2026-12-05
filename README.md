@@ -1,26 +1,142 @@
 # Sarthak Gupta — Portfolio
 
-Personal portfolio for Sarthak Gupta, built with Flutter for the web.
+[![Deploy to GitHub Pages](https://github.com/SarthakGupta2912/Sarthak_Portfolio_Website/actions/workflows/deploy.yml/badge.svg)](https://github.com/SarthakGupta2912/Sarthak_Portfolio_Website/actions/workflows/deploy.yml)
 
-Live: https://sarthakgupta2912.github.io/Sarthak_Portfolio_Website/
+**Live:** https://sarthakgupta2912.github.io/Sarthak_Portfolio_Website/
 
-## Featured builds
+An immersive, single-page portfolio built with Flutter Web and a persistent
+Three.js scene. The site is organised as six stations along one camera path:
 
-- **Fridge Roulette** — kid-friendly Android app that turns one fridge photo into an on-device AI cooking challenge. Flutter, YOLO/FoodSeg103 detection, ML Kit label reading, and a Qwen2.5 0.5B model streamed locally with MediaPipe. No account, ads, or analytics. https://github.com/SarthakGupta2912/Fridge-Roulette
-- **LIMS** — offline-first invoice, billing, and local shop-ordering app for Android and Windows. Local SQLite source of truth, QR-paired hotspot ordering, delta sync, and PDF invoices. https://github.com/SarthakGupta2912/LIMS
-- **PathKosh** — AI skill-tree and roadmap app for Android, live on Google Play. Forge AI turns a goal into a personalized step-by-step roadmap with prerequisites, XP and progress tracking, in English or Hindi. https://play.google.com/store/apps/details?id=com.Sarthak.pathkosh
+| # | Station | Scene |
+|---|---------|-------|
+| 00 | Signal | Particle wordmark, dust field, portrait |
+| 01 | Profile | Lattice, timeline, real experience |
+| 02 | Builds | Project monoliths with case-file overlays |
+| 03 | Arsenal | Orbiting skill clusters |
+| 04 | Endgame | A quiet conceptual chess board |
+| 05 | Transmit | Contact channels and a glowing core |
 
-## Develop
+The UI is plain Flutter widgets layered over a fixed WebGL backdrop, so the
+content stays readable, selectable, and accessible while the camera moves.
+
+## Tech
+
+- Flutter 3.44.6 / Dart 3.12.2
+- [`three_js`](https://pub.dev/packages/three_js) for the WebGL scene
+- `url_launcher` for outbound links
+- Locally bundled Inter + Poppins fonts (no runtime font CDN requests)
+- GitHub Actions → GitHub Pages
+
+## Run locally
 
 ```bash
 flutter pub get
 flutter run -d chrome
 ```
 
-## Build & deploy
+## Build
 
 ```bash
 flutter build web --release --base-href /Sarthak_Portfolio_Website/
 ```
 
-Publish the contents of `build/web` to the `build` branch, which serves the site.
+Serve the result with any static server, for example:
+
+```bash
+cd build/web
+python -m http.server 8080
+```
+
+The base href is required because the site is published under the
+`/Sarthak_Portfolio_Website/` path.
+
+## Editing content
+
+All copy, links, experience, projects, and skills live in
+`lib/content/content.dart`. The UI reads typed models from
+`PortfolioContent`; no strings are duplicated in widgets. Keep every metric and
+link factual — the page intentionally shows only verifiable information.
+
+## Experience controls
+
+- **Scroll / arrows / PageUp / PageDown / Space / Home / End / 1–6** — move
+  between stations.
+- **`~` (backquote)** — toggle the FPS/dev overlay (development builds).
+- **Offline Mode** — pauses the WebGL renderer, stops its ticker, and swaps in
+  the 2D poster backdrop.
+- **Quality** — `HIGH` / `MEDIUM` / `LOW` are selected from device hints,
+  `?tier=low` (or `medium` / `high`) overrides it, and the renderer
+  auto-downgrades after two seconds below ~45 fps.
+- **Reduced motion** — respected; camera damping and particle motion are
+  minimised.
+- **No WebGL** — a static 2D fallback keeps all content available.
+
+## Deployment
+
+Deployment is fully automated by
+[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml):
+
+1. Push to `master` (or run the workflow manually).
+2. The workflow installs Flutter `3.44.6`, runs `flutter analyze` and
+   `flutter test`, then builds with the GitHub Pages base href.
+3. `index.html` is copied to `404.html`, `.nojekyll` is added, and the site is
+   published through the official GitHub Pages actions.
+
+The pull-request workflow
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs analysis and tests
+for every PR and every push to a non-`master` branch.
+
+### Manual trigger
+
+```bash
+gh workflow run deploy.yml --repo SarthakGupta2912/Sarthak_Portfolio_Website
+```
+
+Or open **Actions → Deploy to GitHub Pages → Run workflow** in the GitHub UI.
+
+### Enable GitHub Pages (one-time)
+
+Repository **Settings → Pages → Build and deployment**:
+
+- **Source:** `GitHub Actions`
+
+No branch or folder needs to be selected. The workflow uses the `github-pages`
+environment and the `pages` concurrency group.
+
+### Local production build
+
+```bash
+flutter build web --release --base-href /Sarthak_Portfolio_Website/
+cp build/web/index.html build/web/404.html
+touch build/web/.nojekyll
+```
+
+### Rollback
+
+1. Open **Actions → Deploy to GitHub Pages**.
+2. Pick the last known-good run and choose **Re-run all jobs** to redeploy that
+   commit, **or** revert the offending commit and push to `master`:
+
+   ```bash
+   git revert <bad-commit>
+   git push origin master
+   ```
+
+3. The previous deployment stays live until the new run finishes, and GitHub
+   Pages keeps the site history under **Settings → Pages → Deployments**.
+
+## Project links
+
+- [Fridge Roulette](https://github.com/SarthakGupta2912/Fridge-Roulette) —
+  on-device AI cooking challenges from a fridge photo.
+- [LIMS](https://github.com/SarthakGupta2912/LIMS) —
+  [Play Store](https://play.google.com/store/apps/details?id=com.Sarthak.lims)
+  · offline-first billing and local ordering.
+- [PathKosh](https://play.google.com/store/apps/details?id=com.Sarthak.pathkosh) —
+  AI skill trees and roadmaps.
+
+## Contact
+
+- Email: sarthakgupta2912@gmail.com
+- [LinkedIn](https://www.linkedin.com/in/sarthakgupta2912/)
+- [GitHub](https://github.com/SarthakGupta2912)
