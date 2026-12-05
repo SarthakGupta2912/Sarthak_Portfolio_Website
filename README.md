@@ -23,9 +23,29 @@ content stays readable, selectable, and accessible while the camera moves.
 
 - Flutter 3.44.6 / Dart 3.12.2
 - [`three_js`](https://pub.dev/packages/three_js) for the WebGL scene
+- `flutter_angle` for the WebGL platform view
 - `url_launcher` for outbound links
 - Locally bundled Inter + Poppins fonts (no runtime font CDN requests)
 - GitHub Actions → GitHub Pages
+
+## Performance
+
+The scene is designed to stay smooth while the page scrolls over it:
+
+- On web the WebGL canvas is driven by its own
+  `requestAnimationFrame` loop instead of a Flutter `Ticker`, so the scene
+  keeps animating at the display refresh rate while Flutter stays idle.
+- Each station is a `RepaintBoundary`; station changes only rebuild the small
+  chrome widgets that depend on the controller, not the whole scroll document.
+- Stations outside the fog/camera corridor are hidden and skipped in the update
+  loop, the 32 dark chess tiles are one instanced draw call, and the custom
+  cursor is a 48 px cached layer moved with a compositor transform.
+- The scene framebuffer is capped at one pixel per CSS pixel (never native DPI)
+  and by a per-tier pixel budget (2.4 / 1.7 / 1.0 MP). Large windows scale the
+  scene down instead of allocating a 4K drawing buffer, and the canvas is
+  resized through `flutter_angle` so the framing is identical at every DPI.
+- The scene pauses when the tab is hidden, in Offline Mode, or after a WebGL
+  failure. The `~` overlay reports FPS, scale, cap, and scene state.
 
 ## Run locally
 

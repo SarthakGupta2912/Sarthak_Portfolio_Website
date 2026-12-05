@@ -1,16 +1,19 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_angle/flutter_angle.dart';
 import 'package:three_js/three_js.dart' as three;
 
 import '../core/palette.dart';
 import '../core/portfolio_controller.dart';
 import '../core/quality.dart';
 import 'portfolio_world.dart';
+import 'scene_loop.dart';
 import 'text_particles.dart';
 
-/// Owns the ThreeJS renderer. The widget stays mounted while the tab is
-/// visible; the ticker is stopped when the tab hides or offline mode is on.
+/// Owns the ThreeJS renderer. On web the scene is driven by a browser
+/// animation-frame loop instead of a Flutter ticker, so the WebGL canvas can
+/// keep animating while Flutter stays idle.
 class PortfolioScene extends StatefulWidget {
   const PortfolioScene({super.key, required this.controller});
 
@@ -23,13 +26,17 @@ class PortfolioScene extends StatefulWidget {
 class _PortfolioSceneState extends State<PortfolioScene>
     with WidgetsBindingObserver {
   late final three.ThreeJS _engine;
+  late final SceneLoop _loop;
   PortfolioWorld? _world;
   Timer? _watchdog;
   bool _ready = false;
   bool _paused = false;
   bool _hidden = false;
+  bool _frameInFlight = false;
   QualityTier _appliedTier = QualityTier.low;
   bool _appliedOffline = false;
+  double _appliedScale = -1;
+  double _devicePixelRatio = 1;
 
   @override
   void initState() {
@@ -40,23 +47,38 @@ class _PortfolioSceneState extends State<PortfolioScene>
     _appliedOffline = widget.controller.offline;
     _engine = three.ThreeJS(
       settings: three.Settings(
-        antialias: profile.antialias,
+        antialias: false,
+        powerPreference: three.PowerPreference.high,
         clearColor: Palette.sceneBackground,
         alpha: false,
         enableShadowMap: false,
         stencil: false,
-        screenResolution: profile.dpr,
+        // Start conservatively; the exact render scale is applied as soon as
+        // the real viewport size is known.
+        screenResolution: profile.maxScale,
       ),
       setup: _setup,
       onSetupComplete: _onSetupComplete,
       loadingWidget: const SizedBox.shrink(),
     );
+    _engine.windowResizeUpdate = (_) => _applyRenderScale(force: true);
+    _loop = SceneLoop(_onLoopFrame);
     widget.controller.addListener(_onControllerChanged);
     _watchdog = Timer(const Duration(seconds: 8), () {
       if (!_ready && mounted) {
         widget.controller.markSceneFailed();
       }
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final ratio = MediaQuery.maybeDevicePixelRatioOf(context);
+    if (ratio == null || ratio <= 0) return;
+    final changed = (ratio - _devicePixelRatio).abs() > 0.01;
+    _devicePixelRatio = ratio;
+    if (changed && _ready) unawaited(_applyRenderScale(force: true));
   }
 
   Future<void> _setup() async {
@@ -77,12 +99,33 @@ class _PortfolioSceneState extends State<PortfolioScene>
       profile: widget.controller.profile,
       heroWord: word,
     );
-    _engine.addAnimationEvent(_onFrame);
+    _engine.addAnimationEvent(_onEngineFrame);
   }
 
-  void _onFrame(double dt) {
+  /// Used by the package ticker on non-web platforms.
+  void _onEngineFrame(double dt) {
     widget.controller.onFrameStats(dt);
     _world?.update(dt);
+  }
+
+  /// Used by [SceneLoop] on web. Repaints the DOM canvas directly.
+  void _onLoopFrame(double dt) {
+    if (!mounted || _paused || _frameInFlight) return;
+    final engine = _engine;
+    final world = _world;
+    final texture = engine.texture;
+    if (world == null || texture == null) return;
+    _frameInFlight = true;
+    try {
+      widget.controller.onFrameStats(dt);
+      world.update(dt);
+      engine
+          .render(engine.scene, engine.camera, texture, dt)
+          .catchError((Object _) {})
+          .whenComplete(() => _frameInFlight = false);
+    } catch (_) {
+      _frameInFlight = false;
+    }
   }
 
   void _onSetupComplete() {
@@ -91,23 +134,63 @@ class _PortfolioSceneState extends State<PortfolioScene>
     _watchdog = null;
     if (mounted) {
       widget.controller.markSceneReady();
+      unawaited(_applyRenderScale(force: true));
+      if (SceneLoop.supported) {
+        _engine.ticker?.stop();
+      }
       _syncPause(force: true);
+      // The initial build happened while the texture was still loading, so
+      // swap in the HtmlElementView now that it exists.
+      setState(() {});
     }
+  }
+
+  Future<void> _applyRenderScale({bool force = false}) async {
+    if (!_ready) return;
+    final texture = _engine.texture;
+    final renderer = _engine.renderer;
+    if (texture == null || renderer == null) return;
+    final profile = widget.controller.profile;
+    final width = _engine.width;
+    final height = _engine.height;
+    final scale = profile.sceneScaleFor(
+      width: width,
+      height: height,
+      devicePixelRatio: _devicePixelRatio,
+    );
+    if (!force && (scale - _appliedScale).abs() < 0.01) return;
+    _appliedScale = scale;
+    widget.controller.setRenderScale(scale);
+    _engine.setResolution(scale);
+    // `renderer.setPixelRatio` only changes the GL viewport; the platform
+    // view's canvas is owned by flutter_angle, so it has to be resized too.
+    // Keeping both in sync avoids the scene being cropped when the scale is
+    // anything other than 1.
+    final resize = _engine.angle?.resize(
+      texture,
+      AngleOptions(
+        width: width.round(),
+        height: height.round(),
+        dpr: scale,
+      ),
+    );
+    renderer
+      ..setPixelRatio(scale)
+      ..setSize(width, height, false);
+    await resize;
   }
 
   void _onControllerChanged() {
     if (!mounted) return;
     final controller = widget.controller;
+    if (controller.sceneFailed) {
+      _loop.stop();
+      return;
+    }
     if (controller.tier != _appliedTier) {
       _appliedTier = controller.tier;
-      final profile = controller.profile;
-      _world?.applyProfile(profile);
-      _engine.setResolution(profile.dpr);
-      final renderer = _engine.renderer;
-      if (renderer != null && _ready) {
-        renderer.setPixelRatio(profile.dpr);
-        renderer.setSize(_engine.width, _engine.height, false);
-      }
+      _world?.applyProfile(controller.profile);
+      unawaited(_applyRenderScale(force: true));
     }
     if (controller.offline != _appliedOffline) {
       _appliedOffline = controller.offline;
@@ -117,10 +200,20 @@ class _PortfolioSceneState extends State<PortfolioScene>
 
   void _syncPause({bool force = false}) {
     if (!_ready) return;
-    final shouldPause = _hidden || widget.controller.offline;
+    final shouldPause = _hidden ||
+        widget.controller.offline ||
+        widget.controller.sceneFailed;
     if (!force && shouldPause == _paused) return;
     _paused = shouldPause;
     _engine.pause = shouldPause;
+    if (SceneLoop.supported) {
+      if (shouldPause) {
+        _loop.stop();
+      } else {
+        _loop.start();
+      }
+      return;
+    }
     final ticker = _engine.ticker;
     if (ticker == null) return;
     if (shouldPause) {
@@ -141,6 +234,7 @@ class _PortfolioSceneState extends State<PortfolioScene>
     _watchdog?.cancel();
     widget.controller.removeListener(_onControllerChanged);
     WidgetsBinding.instance.removeObserver(this);
+    _loop.dispose();
     _engine.dispose();
     super.dispose();
   }

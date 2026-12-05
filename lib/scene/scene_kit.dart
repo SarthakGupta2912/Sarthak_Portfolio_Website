@@ -135,6 +135,19 @@ abstract final class SceneKit {
     );
   }
 
+  static void lerpInto(
+    three.Vector3 out,
+    three.Vector3 a,
+    three.Vector3 b,
+    double t,
+  ) {
+    out.setValues(
+      a.x + (b.x - a.x) * t,
+      a.y + (b.y - a.y) * t,
+      a.z + (b.z - a.z) * t,
+    );
+  }
+
   static void setDrawRange(
     three.BufferGeometry geometry,
     int available,

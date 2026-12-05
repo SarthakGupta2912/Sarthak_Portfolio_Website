@@ -55,6 +55,21 @@ class PortfolioWorld {
 
   double _time = 0;
 
+  final three.Vector3 _cameraPosition = three.Vector3();
+  final three.Vector3 _lookTarget = three.Vector3();
+
+  /// Fog far is 62; anything further is already background. These conservative
+  /// margins keep transitions invisible while skipping five-sixths of the draw
+  /// calls in a normal view.
+  static const double _cullAhead = 63;
+  static const double _cullBehind = 8;
+
+  bool _visibleAt(double cameraZ, double centerZ, double radius) {
+    final relative = cameraZ - centerZ;
+    return relative >= -_cullBehind - radius * 0.5 &&
+        relative <= _cullAhead + radius * 0.4;
+  }
+
   final List<three.Vector3> _cameraPositions = [
     three.Vector3(0, 0.75, 12.5),
     three.Vector3(-7.2, 1.7, -18),
@@ -85,12 +100,16 @@ class PortfolioWorld {
     final raw = controller.progress * PortfolioController.stationGaps;
     final index = raw.floor().clamp(0, PortfolioController.stationGaps - 1);
     final blend = SceneKit.smoothstep(raw - index);
-    final position = SceneKit.lerp(
+    final position = _cameraPosition;
+    final look = _lookTarget;
+    SceneKit.lerpInto(
+      position,
       _cameraPositions[index],
       _cameraPositions[index + 1],
       blend,
     );
-    final look = SceneKit.lerp(
+    SceneKit.lerpInto(
+      look,
       _lookPositions[index],
       _lookPositions[index + 1],
       blend,
@@ -113,15 +132,31 @@ class PortfolioWorld {
     camera.position.setValues(position.x, position.y, position.z);
     camera.lookAt(look);
 
-    final heroScale = portrait ? 0.46 : (aspect < 1.2 ? 0.74 : 1.0);
-    _hero.group.scale.setValues(heroScale, heroScale, heroScale);
+    final cameraZ = position.z;
+    final heroVisible = _visibleAt(cameraZ, 0, 12);
+    final aboutVisible = _visibleAt(cameraZ, -30, 11);
+    final projectsVisible = _visibleAt(cameraZ, -58, 13);
+    final skillsVisible = _visibleAt(cameraZ, -88, 11);
+    final chessVisible = _visibleAt(cameraZ, -112, 9);
+    final contactVisible = _visibleAt(cameraZ, -142, 9);
 
-    _hero.update(_time, _local(raw, 0));
-    _about.update(_time, _local(raw, 1));
-    _projects.update(_time, _local(raw, 2));
-    _skills.update(_time, _local(raw, 3));
-    _chess.update(_time, _local(raw, 4));
-    _contact.update(_time, _local(raw, 5));
+    _hero.group.visible = heroVisible;
+    _about.group.visible = aboutVisible;
+    _projects.group.visible = projectsVisible;
+    _skills.group.visible = skillsVisible;
+    _chess.group.visible = chessVisible;
+    _contact.group.visible = contactVisible;
+
+    if (heroVisible) {
+      final heroScale = portrait ? 0.46 : (aspect < 1.2 ? 0.74 : 1.0);
+      _hero.group.scale.setValues(heroScale, heroScale, heroScale);
+      _hero.update(_time, _local(raw, 0));
+    }
+    if (aboutVisible) _about.update(_time, _local(raw, 1));
+    if (projectsVisible) _projects.update(_time, _local(raw, 2));
+    if (skillsVisible) _skills.update(_time, _local(raw, 3));
+    if (chessVisible) _chess.update(_time, _local(raw, 4));
+    if (contactVisible) _contact.update(_time, _local(raw, 5));
     _dust.update(_time);
   }
 

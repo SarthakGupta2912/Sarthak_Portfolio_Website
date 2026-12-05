@@ -23,21 +23,30 @@ class ChessStation implements SceneStation {
       )..position.y = -0.11,
     );
 
+    final tileMaterial = three.MeshBasicMaterial({
+      three.MaterialProperty.color: 0x12140F,
+    });
+    final tiles =
+        three.InstancedMesh(
+          three.BoxGeometry(square * 0.985, 0.03, square * 0.985),
+          tileMaterial,
+          32,
+        )..frustumCulled = false;
+    var tileIndex = 0;
+    final tileMatrix = three.Matrix4();
     for (var row = 0; row < 8; row++) {
       for (var col = 0; col < 8; col++) {
         if ((row + col).isOdd) continue;
-        final tile = SceneKit.mesh(
-          three.BoxGeometry(square * 0.985, 0.03, square * 0.985),
-          color: 0x12140F,
-        )
-          ..position.setValues(
-            origin + col * square,
-            0.02,
-            origin + row * square,
-          );
-        group.add(tile);
+        tileMatrix.makeTranslation(
+          origin + col * square,
+          0.02,
+          origin + row * square,
+        );
+        tiles.setMatrixAt(tileIndex++, tileMatrix);
       }
     }
+    tiles.instanceMatrix?.needsUpdate = true;
+    group.add(tiles);
 
     final grid = <three.Vector3>[];
     for (var i = 0; i <= 8; i++) {

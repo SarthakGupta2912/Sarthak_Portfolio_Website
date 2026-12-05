@@ -2,19 +2,40 @@ import 'package:flutter/material.dart';
 
 import '../core/palette.dart';
 
-class BootOverlay extends StatelessWidget {
+class BootOverlay extends StatefulWidget {
   const BootOverlay({super.key, required this.complete});
 
   final bool complete;
 
   @override
+  State<BootOverlay> createState() => _BootOverlayState();
+}
+
+class _BootOverlayState extends State<BootOverlay> {
+  bool _faded = false;
+
+  @override
+  void didUpdateWidget(BootOverlay oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!widget.complete && _faded) {
+      _faded = false;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    if (_faded) return const SizedBox.shrink();
     return IgnorePointer(
-      ignoring: complete,
+      ignoring: widget.complete,
       child: AnimatedOpacity(
-        opacity: complete ? 0 : 1,
+        opacity: widget.complete ? 0 : 1,
         duration: const Duration(milliseconds: 380),
         curve: Curves.easeOut,
+        onEnd: () {
+          if (widget.complete && mounted) {
+            setState(() => _faded = true);
+          }
+        },
         child: ColoredBox(
           color: Palette.background,
           child: Stack(

@@ -145,6 +145,7 @@ class PortfolioSite extends StatefulWidget {
 class _PortfolioSiteState extends State<PortfolioSite>
     with SingleTickerProviderStateMixin {
   late final PortfolioController _controller;
+  late final Widget _sceneWidget;
   final ScrollController _scroll = ScrollController();
   final List<GlobalKey> _sectionKeys =
       List<GlobalKey>.generate(PortfolioController.stationCount, (_) => GlobalKey());
@@ -173,6 +174,7 @@ class _PortfolioSiteState extends State<PortfolioSite>
       reduceMotion: reduceMotion,
       webglSupported: sceneSupported,
     );
+    _sceneWidget = PortfolioScene(controller: _controller);
     _controller.addListener(_onControllerChanged);
     _scroll.addListener(_handleScroll);
     _ticker = createTicker(_onTick);
@@ -364,133 +366,179 @@ class _PortfolioSiteState extends State<PortfolioSite>
       WidgetsBinding.instance.addPostFrameCallback((_) => _measureAnchors());
     }
 
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, _) {
-        final controller = _controller;
-        final showScene =
-            widget.sceneEnabled && !controller.sceneFailed && !controller.offline;
-        final sections = <Widget>[
-          HeroSection(onExplore: () => _goTo(1)),
-          const AboutSection(),
-          const ProjectsSection(),
-          const SkillsSection(),
-          const ChessSection(),
-          const ContactSection(),
-        ];
+    final sections = <Widget>[
+      HeroSection(onExplore: () => _goTo(1)),
+      const AboutSection(),
+      const ProjectsSection(),
+      const SkillsSection(),
+      const ChessSection(),
+      const ContactSection(),
+    ];
 
-        return Scaffold(
-          backgroundColor: Palette.background,
-          body: Stack(
-            children: [
-              Positioned.fill(
-                child: PosterBackdrop(
-                  active: controller.offline || controller.sceneFailed,
-                ),
+    return Scaffold(
+      backgroundColor: Palette.background,
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: RepaintBoundary(
+              child: ListenableBuilder(
+                listenable: _controller,
+                builder: (context, _) {
+                  final failed = _controller.sceneFailed;
+                  // While the live canvas is behind the copy, the poster is
+                  // fully occluded. Dropping it saves a full-window layer on
+                  // every scroll frame and it returns instantly on fallback.
+                  if (_controller.sceneReady && !failed && !_controller.offline) {
+                    return const SizedBox.shrink();
+                  }
+                  return PosterBackdrop(
+                    active: _controller.offline || failed,
+                  );
+                },
               ),
-              if (widget.sceneEnabled && !controller.sceneFailed)
-                Positioned.fill(
-                  child: Offstage(
-                    offstage: !showScene,
-                    child: PortfolioScene(controller: controller),
-                  ),
-                ),
-              Positioned.fill(
-                child: NotificationListener<ScrollNotification>(
-                  onNotification: (_) {
-                    _handleScroll();
-                    return false;
-                  },
-                  child: CustomScrollView(
-                    controller: _scroll,
-                    physics: const ClampingScrollPhysics(),
-                    slivers: [
-                      for (var i = 0; i < sections.length; i++)
-                        SliverToBoxAdapter(
-                          child: KeyedSubtree(
-                            key: _sectionKeys[i],
-                            child: ConstrainedBox(
-                              constraints: BoxConstraints(minHeight: size.height),
-                              child: sections[i],
-                            ),
-                          ),
+            ),
+          ),
+          if (widget.sceneEnabled)
+            Positioned.fill(
+              child: ListenableBuilder(
+                listenable: _controller,
+                builder: (context, _) {
+                  if (_controller.sceneFailed) {
+                    return const SizedBox.shrink();
+                  }
+                  return Offstage(
+                    offstage: _controller.offline,
+                    child: _sceneWidget,
+                  );
+                },
+              ),
+            ),
+          Positioned.fill(
+            child: CustomScrollView(
+              controller: _scroll,
+              physics: const ClampingScrollPhysics(),
+              slivers: [
+                for (var i = 0; i < sections.length; i++)
+                  SliverToBoxAdapter(
+                    child: KeyedSubtree(
+                      key: _sectionKeys[i],
+                      child: RepaintBoundary(
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(minHeight: size.height),
+                          child: sections[i],
                         ),
-                    ],
+                      ),
+                    ),
                   ),
+              ],
+            ),
+          ),
+          Positioned(
+            left: 0,
+            top: 0,
+            bottom: 0,
+            width: 2,
+            child: RepaintBoundary(
+              child: ValueListenableBuilder<double>(
+                valueListenable: _docProgress,
+                builder: (context, value, _) => ColoredBox(
+                  color: Palette.line.withValues(alpha: 0.55),
+                  child: ProgressRail(progress: value),
                 ),
               ),
-              Positioned(
-                left: 0,
-                top: 0,
-                bottom: 0,
-                width: 2,
-                child: ValueListenableBuilder<double>(
-                  valueListenable: _docProgress,
-                  builder: (context, value, _) => ColoredBox(
-                    color: Palette.line.withValues(alpha: 0.55),
-                    child: ProgressRail(progress: value),
-                  ),
-                ),
-              ),
-              Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
-                child: TopBar(
-                  controller: controller,
-                  station: controller.station,
+            ),
+          ),
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: RepaintBoundary(
+              child: ListenableBuilder(
+                listenable: _controller,
+                builder: (context, _) => TopBar(
+                  controller: _controller,
+                  station: _controller.station,
                   onSelect: _goTo,
                 ),
               ),
-              Positioned(
-                left: contentGutter(size.width),
-                right: contentGutter(size.width),
-                bottom: 14,
-                child: AnimatedOpacity(
-                  duration: const Duration(milliseconds: 220),
-                  opacity: controller.station == 0 ? 0 : 1,
-                  child: IgnorePointer(
-                    ignoring: controller.station == 0,
-                    child: BottomStatus(
-                      station: controller.station,
-                      wide: size.width >= 760,
-                    ),
-                  ),
-                ),
-              ),
-              Positioned(
-                right: contentGutter(size.width),
-                bottom: 56,
-                child: AnimatedOpacity(
-                  duration: const Duration(milliseconds: 200),
-                  opacity: controller.station == 0 ? 0 : 1,
-                  child: IgnorePointer(
-                    ignoring: controller.station == 0,
-                    child: StationDots(
-                      station: controller.station,
-                      onSelect: _goTo,
-                    ),
-                  ),
-                ),
-              ),
-              Positioned(
-                top: Metrics.navHeight + 12,
-                right: contentGutter(size.width),
-                child: ModeBadge(controller: controller),
-              ),
-              if (controller.devOverlay)
-                Positioned(
-                  left: 18,
-                  bottom: 58,
-                  child: DevOverlay(controller: controller),
-                ),
-              Positioned.fill(
-                child: BootOverlay(complete: controller.bootComplete),
-              ),
-            ],
+            ),
           ),
-        );
-      },
+          Positioned(
+            left: contentGutter(size.width),
+            right: contentGutter(size.width),
+            bottom: 14,
+            child: RepaintBoundary(
+              child: ListenableBuilder(
+                listenable: _controller,
+                builder: (context, _) {
+                  final visible = _controller.station != 0;
+                  return AnimatedOpacity(
+                    duration: const Duration(milliseconds: 220),
+                    opacity: visible ? 1 : 0,
+                    child: IgnorePointer(
+                      ignoring: !visible,
+                      child: BottomStatus(
+                        station: _controller.station,
+                        wide: size.width >= 760,
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+          Positioned(
+            right: contentGutter(size.width),
+            bottom: 56,
+            child: RepaintBoundary(
+              child: ListenableBuilder(
+                listenable: _controller,
+                builder: (context, _) {
+                  final visible = _controller.station != 0;
+                  return AnimatedOpacity(
+                    duration: const Duration(milliseconds: 200),
+                    opacity: visible ? 1 : 0,
+                    child: IgnorePointer(
+                      ignoring: !visible,
+                      child: StationDots(
+                        station: _controller.station,
+                        onSelect: _goTo,
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+          Positioned(
+            top: Metrics.navHeight + 12,
+            right: contentGutter(size.width),
+            child: RepaintBoundary(
+              child: ListenableBuilder(
+                listenable: _controller,
+                builder: (context, _) => ModeBadge(controller: _controller),
+              ),
+            ),
+          ),
+          Positioned(
+            left: 18,
+            bottom: 58,
+            child: ListenableBuilder(
+              listenable: _controller,
+              builder: (context, _) => _controller.devOverlay
+                  ? DevOverlay(controller: _controller)
+                  : const SizedBox.shrink(),
+            ),
+          ),
+          Positioned.fill(
+            child: ListenableBuilder(
+              listenable: _controller,
+              builder: (context, _) =>
+                  BootOverlay(complete: _controller.bootComplete),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

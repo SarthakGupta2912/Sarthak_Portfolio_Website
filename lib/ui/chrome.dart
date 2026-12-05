@@ -515,7 +515,8 @@ class _DevOverlayState extends State<DevOverlay> {
       'TIER      ${profile.tier.label}',
       'PARTICLES ${profile.particles}',
       'STATION   ${(controller.station + 1).toString().padLeft(2, '0')} / 06',
-      'DPR       ${profile.dpr.toStringAsFixed(1)}',
+      'SCALE     ${controller.renderScale.toStringAsFixed(2)}',
+      'CAP       ${(profile.maxScenePixels / 1000000).toStringAsFixed(1)} MP',
       if (controller.autoDowngraded) 'AUTO      DOWNGRADED',
       'SCENE     ${controller.sceneFailed ? '2D' : (controller.offline ? 'PAUSED' : 'LIVE')}',
     ];

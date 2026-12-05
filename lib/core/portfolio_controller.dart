@@ -59,6 +59,9 @@ class PortfolioController extends ChangeNotifier {
   double _slowFor = 0;
   bool _autoDowngraded = false;
 
+  double _renderScale = 1;
+  double get renderScale => _renderScale;
+
   bool get devToolsAvailable =>
       kDebugMode || Uri.base.queryParameters['debug'] == '1';
 
@@ -116,6 +119,12 @@ class PortfolioController extends ChangeNotifier {
     } else {
       _slowFor = 0;
     }
+  }
+
+  /// Reported by the renderer. Intentionally does not notify listeners; only
+  /// the dev overlay reads it.
+  void setRenderScale(double value) {
+    _renderScale = value;
   }
 
   void setTier(QualityTier next) {
