@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 
+import 'lite_mode.dart';
 import 'quality.dart';
 
 /// Owns the scroll position, the camera damping, quality state and the few
@@ -11,17 +12,33 @@ class PortfolioController extends ChangeNotifier {
     required QualityTier tier,
     required this.reduceMotion,
     bool webglSupported = true,
-  }) : _tier = tier {
+    bool? autoLite,
+    void Function(String reason)? onLite,
+  }) : _tier = tier,
+       _autoLite = autoLite ?? _defaultAutoLite(),
+       _onLite = onLite ?? enterLiteMode {
     if (!webglSupported) {
       _sceneFailed = true;
       _sceneReady = true;
     }
   }
 
+  static bool _defaultAutoLite() {
+    if (kDebugMode) return false;
+    final params = Uri.base.queryParameters;
+    return params['tier'] == null &&
+        params['debug'] != '1' &&
+        params['force'] != '1' &&
+        params['lite'] != '1';
+  }
+
   static const stationCount = 6;
   static const stationGaps = stationCount - 1;
 
   final bool reduceMotion;
+
+  final bool _autoLite;
+  final void Function(String reason) _onLite;
 
   QualityTier _tier;
   QualityTier get tier => _tier;
@@ -57,7 +74,9 @@ class PortfolioController extends ChangeNotifier {
   double _fps = 60;
   double get fps => _fps;
   double _slowFor = 0;
+  double _slowAtLowFor = 0;
   bool _autoDowngraded = false;
+  bool _liteRequested = false;
 
   double _renderScale = 1;
   double get renderScale => _renderScale;
@@ -86,8 +105,10 @@ class PortfolioController extends ChangeNotifier {
     if ((_target - _smooth).abs() < 0.00002) {
       _smooth = _target;
     }
-    final nextStation =
-        (_smooth * stationGaps).round().clamp(0, stationCount - 1);
+    final nextStation = (_smooth * stationGaps).round().clamp(
+      0,
+      stationCount - 1,
+    );
     if (nextStation != _station) {
       _station = nextStation;
       notifyListeners();
@@ -103,21 +124,34 @@ class PortfolioController extends ChangeNotifier {
     if (dt <= 0 || dt > 1) return;
     final instant = 1 / dt;
     _fps = _fps * 0.9 + instant * 0.1;
-    if (_offline || _sceneFailed) return;
+    if (_offline || _sceneFailed || !_bootComplete || !_sceneReady) return;
     if (_fps < 45) {
       _slowFor += dt;
       if (_slowFor >= 2.0) {
+        _slowFor = 0;
         final next = _tier.next;
         if (next != null) {
-          _slowFor = 0;
           _autoDowngraded = true;
           setTier(next);
-        } else {
-          _slowFor = 0;
         }
+      }
+
+      // Every quality step has already been applied. If the scene still cannot
+      // hold a usable rate, stop painting it and hand the visitor the static
+      // edition. This is the escape hatch for software WebGL (Brave with
+      // hardware acceleration off) and for weak integrated GPUs.
+      if (_tier == QualityTier.low && _fps < 26 && !pageIsHidden()) {
+        _slowAtLowFor += dt;
+        if (_slowAtLowFor >= 4.0 && !_liteRequested && _autoLite) {
+          _liteRequested = true;
+          _onLite('slow');
+        }
+      } else {
+        _slowAtLowFor = 0;
       }
     } else {
       _slowFor = 0;
+      _slowAtLowFor = 0;
     }
   }
 
