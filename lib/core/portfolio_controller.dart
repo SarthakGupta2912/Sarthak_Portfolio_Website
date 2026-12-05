@@ -28,7 +28,6 @@ class PortfolioController extends ChangeNotifier {
     final params = Uri.base.queryParameters;
     return params['tier'] == null &&
         params['debug'] != '1' &&
-        params['force'] != '1' &&
         params['lite'] != '1';
   }
 

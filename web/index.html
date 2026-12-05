@@ -1047,6 +1047,9 @@
         } else if (why === 'software') {
           intro = '<strong>Lightweight edition.</strong> This browser is drawing WebGL in software, which makes the 3D scene very slow. ' +
             'Turn on hardware acceleration for the full experience, then ';
+        } else if (why === 'brave') {
+          intro = '<strong>Lightweight edition.</strong> Brave is detected, so this smooth static version is shown by default. ' +
+            'For the 3D scene, keep hardware acceleration on in Brave settings, then ';
         } else if (why === 'slow') {
           intro = '<strong>Lightweight edition.</strong> The 3D scene did not hold a usable frame rate on this device, so this faster version took over. You can ';
         } else if (why === 'boot') {
@@ -1093,18 +1096,19 @@
       // few frames per second (skewed drivers, remote desktops, strict
       // shields). The app downgrades its quality tier on its own, but this
       // watches the page's real animation cadence: if a capable-looking
-      // browser still cannot reach 18 fps after settling, the complete static
+      // browser still cannot reach 24 fps after settling, the complete static
       // edition takes over. Healthy browsers take one sample and stop.
+      function autoLiteAllowed() {
+        if (!params) return false;
+        return (
+          params.get('debug') !== '1' &&
+          params.get('tier') === null &&
+          params.get('lite') !== '1'
+        );
+      }
+
       function startPerfWatch() {
-        if (!params) return;
-        if (
-          params.get('force') === '1' ||
-          params.get('debug') === '1' ||
-          params.get('tier') !== null ||
-          params.get('lite') === '1'
-        ) {
-          return;
-        }
+        if (!autoLiteAllowed()) return;
         var settleStart = 0;
         var sampleStart = 0;
         var frames = 0;
@@ -1118,25 +1122,98 @@
             return;
           }
           if (!settleStart) settleStart = ts;
-          if (ts - settleStart < 9000) {
+          if (ts - settleStart < 5000) {
             window.requestAnimationFrame(tick);
             return;
           }
           if (!sampleStart) sampleStart = ts;
           frames++;
           var elapsed = ts - sampleStart;
-          if (elapsed >= 5000) {
+          if (elapsed >= 3000) {
             var fps = (frames - 1) / (elapsed / 1000);
-            if (fps < 18) {
+            if (fps < 24) {
               window.__sgEnterLite('slow');
               return;
             }
-            // Healthy: one clean five-second window is enough.
+            // Healthy: one clean three-second window is enough.
             return;
           }
           window.requestAnimationFrame(tick);
         }
         window.requestAnimationFrame(tick);
+      }
+
+      // The idle sample above cannot see lag that only appears while the page
+      // is being scrolled or driven by the keyboard. Measure real frame
+      // intervals only while the visitor is actively interacting, and escape
+      // to the static edition if scrolling stays below 24 fps. This catches
+      // slow CanvasKit compositing and slow software GL that still idles at
+      // 60 fps.
+      function startJankWatch() {
+        if (!autoLiteAllowed()) return;
+        var bootedAt = nowMs();
+        var lastTs = 0;
+        var activeUntil = 0;
+        var activeMs = 0;
+        var activeFrames = 0;
+        var running = false;
+
+        function markActive() {
+          if (window.__sgLite || window.__sgLitePending) return;
+          activeUntil = nowMs() + 320;
+          if (!running) {
+            running = true;
+            lastTs = 0;
+            window.requestAnimationFrame(tick);
+          }
+        }
+
+        function tick(ts) {
+          if (window.__sgLite || window.__sgLitePending) {
+            running = false;
+            return;
+          }
+          var now = nowMs();
+          if (now - bootedAt > 5000 && now < activeUntil && !document.hidden) {
+            if (lastTs) {
+              var delta = ts - lastTs;
+              if (delta > 0 && delta < 250) {
+                activeMs += delta;
+                activeFrames += 1;
+              }
+            }
+            lastTs = ts;
+            if (activeMs >= 1500) {
+              var fps = activeFrames / (activeMs / 1000);
+              if (fps < 24) {
+                window.__sgEnterLite('slow');
+                running = false;
+                return;
+              }
+              activeMs = 0;
+              activeFrames = 0;
+            }
+          } else {
+            lastTs = 0;
+          }
+          if (now < activeUntil) {
+            window.requestAnimationFrame(tick);
+          } else {
+            running = false;
+            activeMs = 0;
+            activeFrames = 0;
+          }
+        }
+
+        window.addEventListener('wheel', markActive, { passive: true, capture: true });
+        window.addEventListener('touchmove', markActive, { passive: true, capture: true });
+        window.addEventListener('keydown', markActive, { passive: true, capture: true });
+      }
+
+      function nowMs() {
+        return window.performance && performance.now
+          ? performance.now()
+          : Date.now();
       }
 
       function probeGL() {
@@ -1198,6 +1275,7 @@
           fallback.setAttribute('aria-hidden', 'true');
         }
         startPerfWatch();
+        startJankWatch();
       }, { once: true });
 
       window.addEventListener('error', function (event) {
@@ -1229,9 +1307,13 @@
       }
 
       var force = !!(params && params.get('force') === '1');
+      var wantsApp = !!(
+        params &&
+        (params.get('debug') === '1' || params.get('tier') !== null)
+      );
       var attempt = 0;
 
-      function decide() {
+      function decide(isBrave) {
         var state = probeGL();
         window.__sgWebgl2 = state.webgl2;
         window.__sgSoftwareGL = state.software;
@@ -1239,7 +1321,9 @@
 
         if (!hasWebGL && attempt < 3) {
           attempt += 1;
-          window.setTimeout(decide, 180);
+          window.setTimeout(function () {
+            decide(isBrave);
+          }, 180);
           return;
         }
 
@@ -1261,10 +1345,39 @@
           }
           return;
         }
+        // The reported Brave setup remains slow even with hardware
+        // acceleration enabled. Keep the complete static edition as the
+        // predictable default; visitors can opt into the interactive version,
+        // and performance guards still catch it if that version is slow.
+        if (isBrave && !wantsApp) {
+          showLite('brave');
+          return;
+        }
         boot();
       }
 
-      decide();
+      function isBraveBrowser() {
+        return new Promise(function (resolve) {
+          try {
+            if (navigator.brave && typeof navigator.brave.isBrave === 'function') {
+              navigator.brave.isBrave().then(
+                function (value) {
+                  resolve(!!value);
+                },
+                function () {
+                  resolve(false);
+                }
+              );
+            } else {
+              resolve(false);
+            }
+          } catch (error) {
+            resolve(false);
+          }
+        });
+      }
+
+      isBraveBrowser().then(decide);
     })();
   </script>
 </body>

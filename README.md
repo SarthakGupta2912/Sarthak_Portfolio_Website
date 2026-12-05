@@ -100,16 +100,21 @@ link factual — the page intentionally shows only verifiable information.
   software-rendered app.
 - **`?lite=1`** — open the static edition directly.
 - **`?force=1`** — boot the interactive version even when the WebGL probe says
-  the browser cannot run it well (the explicit override also disables the
-  automatic Lite fallback).
+  the browser cannot run it well. The frame-rate guards stay active, so a slow
+  interactive session still falls back to Lite.
 
 ## Browser support
 
-- Current Chrome, Edge, Firefox and Safari run the full 3D site. Brave runs it
-  when hardware acceleration is on; if Brave or its Shields disable WebGL, the
-  static Lite edition appears instantly instead of a software-rendered page.
+- Current Chrome, Edge, Firefox and Safari run the full 3D site. Brave shows the
+  complete static Lite edition by default to prioritize smoothness; the note at
+  the top links to the interactive version, and performance guards switch back
+  to Lite if the interactive version is slow.
 - The 3D scene needs WebGL2. Browsers with only WebGL1 still run Flutter and get
   the 2D poster backdrop; browsers with no WebGL at all get the Lite edition.
+- Two independent guards protect smoothness: the app downgrades `HIGH` →
+  `MEDIUM` → `LOW`, then reloads into Lite if the scene stays under ~26 fps,
+  while the page itself measures real animation cadence at idle and during
+  scrolling and switches to Lite if it stays under ~24 fps.
 - The app ships its own CanvasKit, fonts and symbols, and deliberately does not
   register Flutter's legacy service worker. That removes the two common causes
   of a blank page in Brave/Safari (blocked third-party assets and a stale cached
@@ -117,8 +122,8 @@ link factual — the page intentionally shows only verifiable information.
 - `web/index.html` contains a complete static copy of the portfolio (hero,
   profile, experience, builds, skills, endgame, contact and every real link).
   It is used for Internet Explorer, browsers without WebAssembly, disabled or
-  software-only WebGL, a failed engine boot, and anytime the 3D app cannot hold
-  a usable frame rate after auto-downgrading to `LOW`.
+  software-only WebGL, Brave, a failed engine boot, and anytime the page cannot
+  hold a usable frame rate.
 
 ## Deployment
 
