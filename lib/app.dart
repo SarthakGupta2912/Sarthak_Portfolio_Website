@@ -44,7 +44,8 @@ class _PortfolioAppState extends State<PortfolioApp> {
   }
 
   void _trackPointer(PointerEvent event) {
-    final mouseLike = event.kind == PointerDeviceKind.mouse ||
+    final mouseLike =
+        event.kind == PointerDeviceKind.mouse ||
         event.kind == PointerDeviceKind.stylus ||
         event.kind == PointerDeviceKind.invertedStylus;
     if (!mouseLike) {
@@ -125,12 +126,12 @@ class _SiteScrollBehavior extends MaterialScrollBehavior {
 
   @override
   Set<PointerDeviceKind> get dragDevices => const {
-        PointerDeviceKind.touch,
-        PointerDeviceKind.mouse,
-        PointerDeviceKind.stylus,
-        PointerDeviceKind.trackpad,
-        PointerDeviceKind.invertedStylus,
-      };
+    PointerDeviceKind.touch,
+    PointerDeviceKind.mouse,
+    PointerDeviceKind.stylus,
+    PointerDeviceKind.trackpad,
+    PointerDeviceKind.invertedStylus,
+  };
 }
 
 class PortfolioSite extends StatefulWidget {
@@ -147,8 +148,10 @@ class _PortfolioSiteState extends State<PortfolioSite>
   late final PortfolioController _controller;
   late final Widget _sceneWidget;
   final ScrollController _scroll = ScrollController();
-  final List<GlobalKey> _sectionKeys =
-      List<GlobalKey>.generate(PortfolioController.stationCount, (_) => GlobalKey());
+  final List<GlobalKey> _sectionKeys = List<GlobalKey>.generate(
+    PortfolioController.stationCount,
+    (_) => GlobalKey(),
+  );
   final ValueNotifier<double> _docProgress = ValueNotifier(0);
   late final Ticker _ticker;
   Duration _lastTick = Duration.zero;
@@ -165,10 +168,14 @@ class _PortfolioSiteState extends State<PortfolioSite>
     final hints = probeDevice();
     final forced = forcedTierFromUrl();
     final reduceMotion = WidgetsBinding
-        .instance.platformDispatcher.accessibilityFeatures.disableAnimations;
+        .instance
+        .platformDispatcher
+        .accessibilityFeatures
+        .disableAnimations;
     _reduceMotion = reduceMotion;
     final forceFallback = Uri.base.queryParameters['fallback'] == '1';
-    final sceneSupported = widget.sceneEnabled && !forceFallback && hints.webgl2;
+    final sceneSupported =
+        widget.sceneEnabled && !forceFallback && hints.webgl2;
     _controller = PortfolioController(
       tier: chooseTier(hints, forced: forced),
       reduceMotion: reduceMotion,
@@ -207,7 +214,9 @@ class _PortfolioSiteState extends State<PortfolioSite>
   }
 
   void _maybeFinishBoot() {
-    if (_controller.sceneReady && _minBootElapsed && !_controller.bootComplete) {
+    if (_controller.sceneReady &&
+        _minBootElapsed &&
+        !_controller.bootComplete) {
       _controller.completeBoot();
     }
   }
@@ -309,11 +318,10 @@ class _PortfolioSiteState extends State<PortfolioSite>
       return true;
     }
     int? target;
-    final current = (_progressForPixels(
-              _scroll.hasClients ? _scroll.position.pixels : 0,
-            ) *
-            PortfolioController.stationGaps)
-        .round();
+    final current =
+        (_progressForPixels(_scroll.hasClients ? _scroll.position.pixels : 0) *
+                PortfolioController.stationGaps)
+            .round();
 
     if (key == LogicalKeyboardKey.arrowDown ||
         key == LogicalKeyboardKey.pageDown ||
@@ -388,12 +396,12 @@ class _PortfolioSiteState extends State<PortfolioSite>
                   // While the live canvas is behind the copy, the poster is
                   // fully occluded. Dropping it saves a full-window layer on
                   // every scroll frame and it returns instantly on fallback.
-                  if (_controller.sceneReady && !failed && !_controller.offline) {
+                  if (_controller.sceneReady &&
+                      !failed &&
+                      !_controller.offline) {
                     return const SizedBox.shrink();
                   }
-                  return PosterBackdrop(
-                    active: _controller.offline || failed,
-                  );
+                  return PosterBackdrop(active: _controller.offline || failed);
                 },
               ),
             ),
@@ -464,6 +472,32 @@ class _PortfolioSiteState extends State<PortfolioSite>
             ),
           ),
           Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: 100,
+            child: IgnorePointer(
+              child: RepaintBoundary(
+                child: ListenableBuilder(
+                  listenable: _controller,
+                  builder: (context, _) => AnimatedOpacity(
+                    duration: const Duration(milliseconds: 220),
+                    opacity: _controller.station == 0 ? 0 : 1,
+                    child: const DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Color(0x00050505), Color(0xEB050505)],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Positioned(
             left: contentGutter(size.width),
             right: contentGutter(size.width),
             bottom: 14,
@@ -487,29 +521,30 @@ class _PortfolioSiteState extends State<PortfolioSite>
               ),
             ),
           ),
-          Positioned(
-            right: contentGutter(size.width),
-            bottom: 56,
-            child: RepaintBoundary(
-              child: ListenableBuilder(
-                listenable: _controller,
-                builder: (context, _) {
-                  final visible = _controller.station != 0;
-                  return AnimatedOpacity(
-                    duration: const Duration(milliseconds: 200),
-                    opacity: visible ? 1 : 0,
-                    child: IgnorePointer(
-                      ignoring: !visible,
-                      child: StationDots(
-                        station: _controller.station,
-                        onSelect: _goTo,
+          if (size.width >= 360)
+            Positioned(
+              right: contentGutter(size.width),
+              bottom: 56,
+              child: RepaintBoundary(
+                child: ListenableBuilder(
+                  listenable: _controller,
+                  builder: (context, _) {
+                    final visible = _controller.station != 0;
+                    return AnimatedOpacity(
+                      duration: const Duration(milliseconds: 200),
+                      opacity: visible ? 1 : 0,
+                      child: IgnorePointer(
+                        ignoring: !visible,
+                        child: StationDots(
+                          station: _controller.station,
+                          onSelect: _goTo,
+                        ),
                       ),
-                    ),
-                  );
-                },
+                    );
+                  },
+                ),
               ),
             ),
-          ),
           Positioned(
             top: Metrics.navHeight + 12,
             right: contentGutter(size.width),

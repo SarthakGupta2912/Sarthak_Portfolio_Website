@@ -147,7 +147,9 @@
       left: 0;
       z-index: 10000;
       display: none;
+      overflow-x: hidden;
       overflow-y: auto;
+      overscroll-behavior: contain;
       -webkit-overflow-scrolling: touch;
       color: #ededd3;
       background:
@@ -162,19 +164,25 @@
     }
 
     .lite-wrap {
-      width: calc(100vw - 48px);
-      width: min(1180px, calc(100vw - 48px));
+      width: calc(100% - 48px);
+      width: min(1180px, calc(100% - 48px));
       margin: 0 auto;
       padding: 26px 0 56px;
+      overflow-wrap: anywhere;
     }
 
     .lite-top {
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 22px;
       justify-content: space-between;
       padding-bottom: 18px;
       border-bottom: 1px solid #1d1d1a;
+    }
+
+    .lite-top > * {
+      min-width: 0;
     }
 
     .lite-brand {
@@ -225,6 +233,8 @@
       padding: 8px 12px;
       border: 1px solid #2c2c28;
       white-space: nowrap;
+      box-sizing: border-box;
+      max-width: 100%;
     }
 
     .lite-note {
@@ -307,6 +317,8 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
+      max-width: 100%;
+      box-sizing: border-box;
       padding: 11px 15px;
       border: 1px solid #2c2c28;
       color: #ededd3;
@@ -314,6 +326,7 @@
       font-size: 9px;
       letter-spacing: 1.5px;
       text-decoration: none;
+      text-align: center;
       text-transform: uppercase;
       transition: border-color 160ms ease, color 160ms ease, background 160ms ease;
     }
@@ -419,6 +432,7 @@
     .lite-card {
       display: flex;
       flex-direction: column;
+      min-width: 0;
       padding: 22px;
       border: 1px solid #242420;
       background: rgba(8, 8, 7, 0.72);
@@ -427,8 +441,9 @@
     .lite-card-head {
       display: flex;
       align-items: baseline;
+      flex-wrap: wrap;
       justify-content: space-between;
-      gap: 14px;
+      gap: 6px 14px;
       color: #6b6b63;
       font-family: "PortfolioPoppins", "Segoe UI", system-ui, sans-serif;
       font-size: 8px;
@@ -547,12 +562,13 @@
 
     .lite-skills {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
       gap: 14px;
       margin-top: 26px;
     }
 
     .lite-skills article {
+      min-width: 0;
       padding: 18px;
       border: 1px solid #242420;
       background: rgba(8, 8, 7, 0.72);
@@ -629,9 +645,10 @@
     .boot-inner {
       position: relative;
       z-index: 1;
-      width: calc(100vw - 40px);
-      width: min(1040px, calc(100vw - 40px));
+      width: calc(100% - 40px);
+      width: min(1040px, calc(100% - 40px));
       padding: 32px 0;
+      overflow-wrap: anywhere;
     }
 
     .boot-kicker {
@@ -739,7 +756,7 @@
     }
 
     @media (max-width: 600px) {
-      .lite-wrap { width: calc(100vw - 32px); padding-top: 18px; }
+      .lite-wrap { width: calc(100% - 32px); padding-top: 18px; }
       .lite-hero { padding: 38px 0 34px; }
       .lite-section { padding: 32px 0; }
       .lite-sub { font-size: 14px; }
@@ -751,6 +768,39 @@
       .boot-inner p { margin-top: 16px; }
       .boot-progress { margin-top: 28px; }
       .boot-meta { display: none; }
+    }
+
+    /* 500% browser zoom lands around 240-320 CSS px on most laptops. */
+    @media (max-width: 420px) {
+      .lite-wrap { width: calc(100% - 24px); }
+      .lite-top { gap: 10px; }
+      .lite-brand { font-size: 20px; }
+      .lite-note { padding: 11px 12px; font-size: 11px; }
+      .lite-hero { padding: 26px 0 26px; }
+      .lite-hero h1 { font-size: clamp(24px, 9vw, 34px); }
+      .lite-section h2 { font-size: clamp(20px, 7.5vw, 26px); }
+      .lite-kicker { letter-spacing: 1.6px; }
+      .lite-actions .lite-btn { flex: 1 1 100%; }
+      .lite-card { padding: 14px; }
+      .lite-exp article { padding: 14px; }
+      .lite-section { padding: 26px 0; }
+      .boot-inner { width: calc(100% - 24px); padding: 20px 0; }
+      .boot-inner h1 { font-size: clamp(24px, 9vw, 40px); }
+      .boot-kicker { font-size: 9px; letter-spacing: 1.4px; }
+      .boot-stack { letter-spacing: 1.6px; }
+    }
+
+    @media (max-width: 300px) {
+      .lite-wrap { width: calc(100% - 16px); }
+      .lite-top-mail { white-space: normal; overflow-wrap: anywhere; }
+      .lite-card { padding: 12px; }
+      .lite-exp article { padding: 12px; }
+      .lite-note { padding: 10px; }
+      .lite-tags span { letter-spacing: 0.4px; }
+
+      /* At 500% zoom the WebGL platform view sits directly behind the copy.
+         Dim only the canvas so every station stays legible. */
+      flt-platform-view { filter: brightness(0.3) saturate(0.85); }
     }
 
     @media (prefers-reduced-motion: reduce) {

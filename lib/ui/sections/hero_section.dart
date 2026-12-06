@@ -24,11 +24,12 @@ class HeroSection extends StatelessWidget {
             ? 46.0
             : width >= 520
             ? 36.0
-            : 30.0;
+            : (width >= 240 ? 30.0 : 24.0);
         final gutter = contentGutter(width);
 
         return ContentScrim(
           alignment: Alignment.bottomCenter,
+          dense: compact,
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: viewport.height),
             child: Padding(
@@ -45,10 +46,11 @@ class HeroSection extends StatelessWidget {
                     children: [
                       const SectionLabel(index: 0, label: 'Signal'),
                       const Spacer(),
-                      Text(
-                        'PORTFOLIO / 2026',
-                        style: Type.mono(size: 8, color: Palette.faint),
-                      ),
+                      if (width >= 360)
+                        Text(
+                          'PORTFOLIO / 2026',
+                          style: Type.mono(size: 8, color: Palette.faint),
+                        ),
                     ],
                   ),
                   SizedBox(height: viewport.height >= 760 ? 52 : 34),

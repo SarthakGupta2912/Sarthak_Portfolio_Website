@@ -15,7 +15,9 @@ class AboutSection extends StatelessWidget {
         final width = constraints.maxWidth;
         final wide = width >= 1000;
         final gutter = contentGutter(width);
-        final titleSize = wide ? 54.0 : (width >= 640 ? 44.0 : 34.0);
+        final titleSize = wide
+            ? 54.0
+            : (width >= 640 ? 44.0 : (width >= 240 ? 34.0 : 26.0));
 
         final intro = Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -147,12 +149,14 @@ class _ShippedBuild extends StatelessWidget {
             children: [
               Container(width: 5, height: 5, color: project.accent),
               const SizedBox(width: 8),
-              Text(
-                'SHIPPED · GOOGLE PLAY',
-                style: Type.label(
-                  size: 7.5,
-                  color: project.accent,
-                  tracking: 1.4,
+              Flexible(
+                child: Text(
+                  'SHIPPED · GOOGLE PLAY',
+                  style: Type.label(
+                    size: 7.5,
+                    color: project.accent,
+                    tracking: 1.4,
+                  ),
                 ),
               ),
             ],
@@ -191,19 +195,30 @@ class _ExperienceColumn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 240;
+    final count = Text(
+      '03 ENTRIES',
+      style: Type.mono(size: 8, color: Palette.faint),
+      textAlign: TextAlign.right,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Text(
-              'EXPERIENCE',
-              style: Type.label(size: 8.5, color: Palette.ink),
-            ),
-            const Spacer(),
-            Text('03 ENTRIES', style: Type.mono(size: 8, color: Palette.faint)),
-          ],
-        ),
+        if (compact) ...[
+          Text('EXPERIENCE', style: Type.label(size: 8.5, color: Palette.ink)),
+          const SizedBox(height: 4),
+          count,
+        ] else
+          Row(
+            children: [
+              Text(
+                'EXPERIENCE',
+                style: Type.label(size: 8.5, color: Palette.ink),
+              ),
+              const Spacer(),
+              count,
+            ],
+          ),
         const SizedBox(height: 10),
         Container(height: 1, color: Palette.accent.withValues(alpha: 0.55)),
         const SizedBox(height: 4),
@@ -229,32 +244,39 @@ class _ExperienceRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 240;
+    final role = Text(
+      entry.role,
+      style: Type.body(
+        size: compact ? 14 : 16,
+        color: Palette.ink,
+        weight: FontWeight.w600,
+        height: 1.3,
+      ),
+    );
+    final period = Text(
+      entry.period.toUpperCase(),
+      style: Type.mono(size: 8, color: Palette.muted, tracking: 1.1),
+      textAlign: compact ? TextAlign.left : TextAlign.right,
+    );
     return HairlineRow(
       padding: const EdgeInsets.symmetric(vertical: 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Text(
-                  entry.role,
-                  style: Type.body(
-                    size: 16,
-                    color: Palette.ink,
-                    weight: FontWeight.w600,
-                    height: 1.3,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 14),
-              Text(
-                entry.period.toUpperCase(),
-                style: Type.mono(size: 8, color: Palette.muted, tracking: 1.1),
-              ),
-            ],
-          ),
+          if (compact) ...[
+            role,
+            const SizedBox(height: 4),
+            period,
+          ] else
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: role),
+                const SizedBox(width: 14),
+                period,
+              ],
+            ),
           const SizedBox(height: 4),
           Text(
             entry.company,

@@ -16,7 +16,9 @@ class ContactSection extends StatelessWidget {
         final width = constraints.maxWidth;
         final gutter = contentGutter(width);
         final wide = width >= 960;
-        final titleSize = wide ? 68.0 : (width >= 640 ? 50.0 : 38.0);
+        final titleSize = wide
+            ? 68.0
+            : (width >= 640 ? 50.0 : (width >= 240 ? 38.0 : 26.0));
 
         final copy = Column(
           crossAxisAlignment: CrossAxisAlignment.start,

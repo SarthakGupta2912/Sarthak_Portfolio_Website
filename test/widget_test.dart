@@ -158,7 +158,18 @@ void main() {
     );
   });
 
-  for (final size in const [Size(360, 800), Size(768, 1024), Size(1440, 900)]) {
+  for (final size in const [
+    Size(160, 800),
+    Size(160, 160),
+    Size(200, 800),
+    Size(240, 800),
+    Size(256, 144),
+    Size(320, 240),
+    Size(320, 800),
+    Size(360, 800),
+    Size(768, 1024),
+    Size(1440, 900),
+  ]) {
     testWidgets(
       'lays out every station at ${size.width.toInt()}x${size.height.toInt()}',
       (WidgetTester tester) async {

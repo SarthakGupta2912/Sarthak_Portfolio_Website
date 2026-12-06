@@ -21,7 +21,9 @@ class ProjectsSection extends StatelessWidget {
         final columnWidth = twoUp
             ? (width - gutter * 2 - gap) / 2
             : width - gutter * 2;
-        final titleSize = width >= 1000 ? 54.0 : (width >= 640 ? 44.0 : 34.0);
+        final titleSize = width >= 1000
+            ? 54.0
+            : (width >= 640 ? 44.0 : (width >= 240 ? 34.0 : 26.0));
 
         Widget card(int index) => _ProjectCard(
           key: ValueKey(
@@ -119,22 +121,33 @@ class ProjectsSection extends StatelessWidget {
                     ],
                   ),
                 const SizedBox(height: 26),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'ARCHIVE / ALGORITHMS · PACKAGES · DSA',
-                        style: Type.mono(size: 8, color: Palette.faint),
+                if (width < 320) ...[
+                  Text(
+                    'ARCHIVE / ALGORITHMS · PACKAGES · DSA',
+                    style: Type.mono(size: 8, color: Palette.faint),
+                  ),
+                  const SizedBox(height: 12),
+                  _TextAction(
+                    label: 'All repositories ↗',
+                    onTap: () => openExternal(PortfolioContent.profile.github),
+                  ),
+                ] else
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'ARCHIVE / ALGORITHMS · PACKAGES · DSA',
+                          style: Type.mono(size: 8, color: Palette.faint),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    _TextAction(
-                      label: 'All repositories ↗',
-                      onTap: () =>
-                          openExternal(PortfolioContent.profile.github),
-                    ),
-                  ],
-                ),
+                      const SizedBox(width: 12),
+                      _TextAction(
+                        label: 'All repositories ↗',
+                        onTap: () =>
+                            openExternal(PortfolioContent.profile.github),
+                      ),
+                    ],
+                  ),
               ],
             ),
           ),
@@ -161,6 +174,7 @@ class _ProjectCardState extends State<_ProjectCard> {
   Widget build(BuildContext context) {
     final project = widget.project;
     final accent = project.accent;
+    final compact = MediaQuery.sizeOf(context).width < 240;
     return MouseRegion(
       cursor: SystemMouseCursors.none,
       onEnter: (_) => setState(() => _hovered = true),
@@ -181,7 +195,12 @@ class _ProjectCardState extends State<_ProjectCard> {
           children: [
             Container(height: 2, color: _hovered ? accent : Palette.line),
             Padding(
-              padding: const EdgeInsets.fromLTRB(22, 20, 22, 20),
+              padding: EdgeInsets.fromLTRB(
+                compact ? 14 : 22,
+                compact ? 16 : 20,
+                compact ? 14 : 22,
+                compact ? 16 : 20,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -207,7 +226,10 @@ class _ProjectCardState extends State<_ProjectCard> {
                   const SizedBox(height: 20),
                   Text(
                     project.title,
-                    style: Type.display(size: 27, tracking: -0.03),
+                    style: Type.display(
+                      size: compact ? 22 : 27,
+                      tracking: -0.03,
+                    ),
                   ),
                   const SizedBox(height: 7),
                   Text(

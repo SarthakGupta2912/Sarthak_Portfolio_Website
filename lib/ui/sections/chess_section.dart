@@ -16,7 +16,9 @@ class ChessSection extends StatelessWidget {
         final width = constraints.maxWidth;
         final gutter = contentGutter(width);
         final wide = width >= 900;
-        final titleSize = wide ? 58.0 : (width >= 640 ? 46.0 : 36.0);
+        final titleSize = wide
+            ? 58.0
+            : (width >= 640 ? 46.0 : (width >= 240 ? 36.0 : 26.0));
 
         final copy = Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -97,23 +99,44 @@ class ChessSection extends StatelessWidget {
 
         return ContentScrim(
           child: Padding(
-            padding: EdgeInsets.fromLTRB(gutter, contentTop(width), gutter, 110),
+            padding: EdgeInsets.fromLTRB(
+              gutter,
+              contentTop(width),
+              gutter,
+              110,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Text(
-                      'INTERLUDE / 04',
-                      style: Type.mono(size: 8, color: Palette.faint),
-                    ),
-                    const Spacer(),
-                    Text(
-                      'A QUIET BOARD',
-                      style: Type.mono(size: 8, color: Palette.faint),
-                    ),
-                  ],
-                ),
+                if (width < 320) ...[
+                  Text(
+                    'INTERLUDE / 04',
+                    style: Type.mono(size: 8, color: Palette.faint),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'A QUIET BOARD',
+                    style: Type.mono(size: 8, color: Palette.faint),
+                  ),
+                ] else
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          'INTERLUDE / 04',
+                          style: Type.mono(size: 8, color: Palette.faint),
+                        ),
+                      ),
+                      const Spacer(),
+                      Flexible(
+                        child: Text(
+                          'A QUIET BOARD',
+                          textAlign: TextAlign.right,
+                          style: Type.mono(size: 8, color: Palette.faint),
+                        ),
+                      ),
+                    ],
+                  ),
                 const SizedBox(height: 34),
                 if (wide)
                   Row(
@@ -158,10 +181,7 @@ class _BoardPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final side = math.min(size.width, size.height);
-    final origin = Offset(
-      (size.width - side) / 2,
-      (size.height - side) / 2,
-    );
+    final origin = Offset((size.width - side) / 2, (size.height - side) / 2);
     final cell = side / 8;
     final glow = (math.sin(phase * math.pi * 2) + 1) / 2;
 
@@ -206,10 +226,7 @@ class _BoardPainter extends CustomPainter {
         ..color = Palette.accent.withValues(alpha: 0.7),
     );
 
-    final target = Offset(
-      origin.dx + 5.5 * cell,
-      origin.dy + 4.5 * cell,
-    );
+    final target = Offset(origin.dx + 5.5 * cell, origin.dy + 4.5 * cell);
     final marker = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1
@@ -235,12 +252,12 @@ class _BoardPainter extends CustomPainter {
     );
 
     TextPainter(
-      text: TextSpan(
-        text: 'E4',
-        style: Type.mono(size: 8, color: Palette.muted, tracking: 1.6),
-      ),
-      textDirection: TextDirection.ltr,
-    )
+        text: TextSpan(
+          text: 'E4',
+          style: Type.mono(size: 8, color: Palette.muted, tracking: 1.6),
+        ),
+        textDirection: TextDirection.ltr,
+      )
       ..layout()
       ..paint(canvas, Offset(origin.dx, origin.dy + side + 10));
   }

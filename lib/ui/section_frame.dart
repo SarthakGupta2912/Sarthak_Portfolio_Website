@@ -7,11 +7,17 @@ double contentGutter(double width) {
   if (width >= 1400) return 72;
   if (width >= 1000) return 52;
   if (width >= 640) return 32;
-  return 20;
+  if (width >= 480) return 24;
+  if (width >= 320) return 16;
+  if (width >= 240) return 12;
+  return 8;
 }
 
 double contentTop(double width) {
-  return Metrics.navHeight + (width >= 720 ? 58 : 40);
+  if (width >= 720) return Metrics.navHeight + 58;
+  if (width >= 480) return Metrics.navHeight + 40;
+  if (width >= 320) return Metrics.navHeight + 28;
+  return Metrics.navHeight + 18;
 }
 
 /// Small "01 — SIGNAL" marker used at the top of every station.
@@ -58,16 +64,30 @@ class ContentScrim extends StatelessWidget {
     super.key,
     required this.child,
     this.alignment = Alignment.centerLeft,
+    this.dense = false,
   });
 
   final Widget child;
   final Alignment alignment;
 
+  /// Adds a flat veil under the gradient. Used by the hero on narrow screens,
+  /// where the headline spans the full width and the 3D scene sits directly
+  /// behind it.
+  final bool dense;
+
   @override
   Widget build(BuildContext context) {
     final strong = alignment == Alignment.centerLeft;
+    final width = MediaQuery.sizeOf(context).width;
+    // At 500% browser zoom the viewport is ~240-280 CSS px. The scene then
+    // sits directly under every line of copy, so dim it across the whole
+    // station instead of only on the scene side.
+    final veil = width < 300 ? 0.88 : 0.55;
     return DecoratedBox(
       decoration: BoxDecoration(
+        color: dense || width < 300
+            ? Palette.background.withValues(alpha: veil)
+            : Colors.transparent,
         gradient: LinearGradient(
           begin: strong ? Alignment.centerLeft : Alignment.bottomCenter,
           end: strong ? Alignment.centerRight : Alignment.topCenter,
@@ -169,6 +189,7 @@ class _GhostButtonBodyState extends State<_GhostButtonBody> {
   @override
   Widget build(BuildContext context) {
     final active = _hovered || _focused;
+    final compact = MediaQuery.sizeOf(context).width < 380;
     final background = widget.filled
         ? (active ? Palette.accent : Palette.ink)
         : (active ? Palette.accent.withValues(alpha: 0.1) : Colors.transparent);
@@ -204,7 +225,10 @@ class _GhostButtonBodyState extends State<_GhostButtonBody> {
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 180),
               curve: Curves.easeOut,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+              padding: EdgeInsets.symmetric(
+                horizontal: compact ? 10 : 16,
+                vertical: compact ? 10 : 13,
+              ),
               decoration: BoxDecoration(
                 color: background,
                 border: Border.all(
@@ -214,15 +238,27 @@ class _GhostButtonBodyState extends State<_GhostButtonBody> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    widget.label.toUpperCase(),
-                    style: Type.label(size: 8.5, color: foreground, tracking: 1.7),
+                  Flexible(
+                    child: Text(
+                      widget.label.toUpperCase(),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: Type.label(
+                        size: compact ? 7.5 : 8.5,
+                        color: foreground,
+                        tracking: compact ? 1.3 : 1.7,
+                      ),
+                    ),
                   ),
                   if (widget.icon != null) ...[
-                    const SizedBox(width: 10),
+                    SizedBox(width: compact ? 6 : 10),
                     Text(
                       widget.icon!,
-                      style: Type.mono(size: 10, color: foreground, tracking: 0),
+                      style: Type.mono(
+                        size: compact ? 9 : 10,
+                        color: foreground,
+                        tracking: 0,
+                      ),
                     ),
                   ],
                 ],

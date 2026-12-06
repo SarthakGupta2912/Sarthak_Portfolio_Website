@@ -27,6 +27,7 @@ class TopBar extends StatelessWidget {
       builder: (context, constraints) {
         final wide = constraints.maxWidth >= 1000;
         final medium = constraints.maxWidth >= 720;
+        final tight = constraints.maxWidth < 340;
         return Container(
           height: Metrics.navHeight,
           padding: EdgeInsets.symmetric(horizontal: wide ? 34 : 20),
@@ -94,7 +95,7 @@ class TopBar extends StatelessWidget {
                     ),
                   ),
                 )
-              else
+              else if (!tight)
                 Padding(
                   padding: const EdgeInsets.only(right: 12),
                   child: Text(
@@ -111,7 +112,7 @@ class TopBar extends StatelessWidget {
                 const LitePill(),
                 const SizedBox(width: 8),
               ],
-              OfflinePill(controller: controller),
+              OfflinePill(controller: controller, compact: tight),
             ],
           ),
         );
@@ -214,9 +215,14 @@ class LitePill extends StatelessWidget {
 }
 
 class OfflinePill extends StatelessWidget {
-  const OfflinePill({super.key, required this.controller});
+  const OfflinePill({
+    super.key,
+    required this.controller,
+    this.compact = false,
+  });
 
   final PortfolioController controller;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -232,7 +238,10 @@ class OfflinePill extends StatelessWidget {
         semanticHint: on ? 'Currently on' : 'Currently off',
         builder: (context, hovered, focused) => AnimatedContainer(
           duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+          padding: EdgeInsets.symmetric(
+            horizontal: compact ? 9 : 10,
+            vertical: compact ? 9 : 7,
+          ),
           decoration: BoxDecoration(
             color: on
                 ? Palette.accent.withValues(alpha: 0.08)
@@ -254,15 +263,17 @@ class OfflinePill extends StatelessWidget {
                   shape: BoxShape.circle,
                 ),
               ),
-              const SizedBox(width: 7),
-              Text(
-                'OFFLINE',
-                style: Type.label(
-                  size: 8,
-                  color: on ? Palette.accent : Palette.muted,
-                  tracking: 1.6,
+              if (!compact) ...[
+                const SizedBox(width: 7),
+                Text(
+                  'OFFLINE',
+                  style: Type.label(
+                    size: 8,
+                    color: on ? Palette.accent : Palette.muted,
+                    tracking: 1.6,
+                  ),
                 ),
-              ),
+              ],
             ],
           ),
         ),
@@ -414,6 +425,7 @@ class BottomStatus extends StatelessWidget {
   Widget build(BuildContext context) {
     final meta = PortfolioContent.stations[station];
     final end = station == PortfolioContent.stations.length - 1;
+    final tight = MediaQuery.sizeOf(context).width < 340;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
@@ -422,41 +434,55 @@ class BottomStatus extends StatelessWidget {
           style: Type.display(size: 26, color: Palette.accent, tracking: -0.02),
         ),
         const SizedBox(width: 10),
-        Padding(
-          padding: const EdgeInsets.only(bottom: 3),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                meta.label.toUpperCase(),
-                style: Type.label(size: 8.5, color: Palette.ink, tracking: 1.6),
-              ),
-              const SizedBox(height: 3),
-              Container(width: 26, height: 1, color: Palette.line),
-            ],
+        Flexible(
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 3),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  meta.label.toUpperCase(),
+                  overflow: TextOverflow.ellipsis,
+                  style: Type.label(
+                    size: 8.5,
+                    color: Palette.ink,
+                    tracking: 1.6,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Container(width: 26, height: 1, color: Palette.line),
+              ],
+            ),
           ),
         ),
-        const Spacer(),
-        if (wide)
-          Row(
-            children: [
-              Text(
-                end ? 'END OF TRANSMISSION' : 'SCROLL TO TRAVEL',
-                style: Type.label(size: 8, color: Palette.faint, tracking: 1.8),
-              ),
-              const SizedBox(width: 10),
-              Container(
-                width: 34,
-                height: 1,
-                color: Palette.accent.withValues(alpha: 0.6),
-              ),
-            ],
-          )
-        else
-          Text(
-            end ? 'END' : 'SCROLL / DRAG',
-            style: Type.label(size: 8, color: Palette.faint, tracking: 1.6),
-          ),
+        if (!tight) ...[
+          const Spacer(),
+          if (wide)
+            Row(
+              children: [
+                Text(
+                  end ? 'END OF TRANSMISSION' : 'SCROLL TO TRAVEL',
+                  style: Type.label(
+                    size: 8,
+                    color: Palette.faint,
+                    tracking: 1.8,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Container(
+                  width: 34,
+                  height: 1,
+                  color: Palette.accent.withValues(alpha: 0.6),
+                ),
+              ],
+            )
+          else
+            Text(
+              end ? 'END' : 'SCROLL / DRAG',
+              style: Type.label(size: 8, color: Palette.faint, tracking: 1.6),
+            ),
+        ],
       ],
     );
   }

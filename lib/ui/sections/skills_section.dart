@@ -20,7 +20,9 @@ class SkillsSection extends StatelessWidget {
         final columnWidth = twoUp
             ? (width - gutter * 2 - gap) / 2
             : width - gutter * 2;
-        final titleSize = width >= 1000 ? 54.0 : (width >= 640 ? 44.0 : 34.0);
+        final titleSize = width >= 1000
+            ? 54.0
+            : (width >= 640 ? 44.0 : (width >= 240 ? 34.0 : 26.0));
 
         return ContentScrim(
           child: Padding(
