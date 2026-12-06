@@ -1155,7 +1155,7 @@ p.a32()
 return p},
 aAe(a){return new A.Yj($.ag,a)},
 alw(){var s,r,q,p,o=v.G,n=o.window,m=A.azT(n.navigator)
-if(m==null||m.length===0)return B.m1
+if(m==null||m.length===0)return B.m2
 s=A.b([],t.ss)
 for(n=m.length,r=0;r<m.length;m.length===n||(0,A.u)(m),++r){q=m[r]
 p=new o.Intl.Locale(q)
@@ -10290,8 +10290,8 @@ break
 case 4:s=l.a
 s===$&&A.a()
 s=A.bf(s,200)
-r=A.bf(A.XR(l,B.m2,B.DY),24)
-q=A.bf(A.XR(l,B.m2,B.Ez),32)
+r=A.bf(A.XR(l,B.m3,B.DY),24)
+q=A.bf(A.XR(l,B.m3,B.Ez),32)
 p=A.bf(l.a,10)
 o=A.bf(l.a,12)
 l.d===$&&A.a()
@@ -10301,8 +10301,8 @@ break
 case 5:s=l.a
 s===$&&A.a()
 s=A.bf(A.xJ(s+240),40)
-r=A.bf(A.XR(l,B.m4,B.Fa),24)
-q=A.bf(A.XR(l,B.m4,B.Fb),32)
+r=A.bf(A.XR(l,B.m5,B.Fa),24)
+q=A.bf(A.XR(l,B.m5,B.Fb),32)
 p=A.bf(l.a+15,8)
 o=A.bf(l.a+15,12)
 l.d===$&&A.a()
@@ -10742,7 +10742,7 @@ apP(a,b,c){if(b!=null&&!b.l(0,B.W))return A.azf(b.me(A.aA9(c)),a)
 return a},
 aA9(a){var s,r,q,p,o,n
 if(a<0)return 0
-for(s=0;r=B.m3[s],q=r.a,a>=q;){if(a===q||s+1===6)return r.b;++s}p=B.m3[s-1]
+for(s=0;r=B.m4[s],q=r.a,a>=q;){if(a===q||s+1===6)return r.b;++s}p=B.m4[s-1]
 o=p.a
 n=p.b
 return n+(a-o)/(q-o)*(r.b-n)},
@@ -44644,7 +44644,7 @@ n=o.e
 o=o.cx
 r=q.ga9O()
 q.a.toString
-return new A.AO(p,p,p,new A.afh(),p,p,p,p,p,n,B.H_,p,p,p,B.m7,q.ga9V(),o,p,B.OP,s,p,r,p,p,B.m1,!1,!1,p,p,p,new A.o1(q,t.bT))},
+return new A.AO(p,p,p,new A.afh(),p,p,p,p,p,n,B.H_,p,p,p,B.m7,q.ga9V(),o,p,B.OP,s,p,r,p,p,B.m2,!1,!1,p,p,p,new A.o1(q,t.bT))},
 K(a){var s=this.a4m(a),r=this.a.to,q=this.d
 q===$&&A.a()
 return new A.zs(r,new A.o5(q,s,null),null)}}
@@ -73633,7 +73633,7 @@ q.push(n)}o=A.zr(q,!1,2302749,0.5)
 a4.b!==$&&A.ak()
 a4.b=o
 a5.aM(o)
-for(o=a4.d,n=a4.f,m=t.F2,l=t.z,k=a4.e,p=0;p<4;++p){j=B.m5[p]
+for(o=a4.d,n=a4.f,m=t.F2,l=t.z,k=a4.e,p=0;p<4;++p){j=B.m1[p]
 i=j.x
 h=-6.6+p*4.4
 g=[0,-1.1,0.5,-0.4][p]
@@ -74573,7 +74573,7 @@ else o.push(A.bO(A.b([A.ds(A.af(g,h,h,A.c6(B.D,8,1.4),h),1),B.wO,new A.uo(f,new 
 return new A.hP(new A.bN(new A.as(d,r,d,110),A.cd(o,B.A,B.u),h),B.bK,!1,h)},
 $S:42}
 A.a5h.prototype={
-$1(a){var s=B.m5[a]
+$1(a){var s=B.m1[a]
 return new A.Cg(a,s,new A.im("project-card-"+s.a,t.kK))},
 $S:449}
 A.a5e.prototype={
@@ -88194,6 +88194,31 @@ B.Fi=s([0.01932141,0.11916382,0.95034478],t.n)
 B.cg=s([B.Ed,B.DZ,B.Fi],t.zg)
 B.m0=s([0,4,12,1,5,13,3,7,15],t.t)
 B.DN=s([3.5,0,-3.5],t.n)
+B.Ej=s(["100% on-device inference \u2014 photos never leave the phone","Qwen2.5 0.5B streamed token-by-token via MediaPipe","COCO + FoodSeg103 detectors and a 96-food catalog"],t.s)
+B.Ex=s(["Flutter","On-Device LLM","YOLO","ML Kit OCR"],t.s)
+B.AC=new A.O(1,0.2901960784313726,0.8705882352941177,0.5019607843137255,B.h)
+B.J1=new A.mb("View source","https://github.com/SarthakGupta2912/Fridge-Roulette")
+B.Du=s([B.J1],t.ZP)
+B.IY=new A.oR("Fridge Roulette","On-device AI cooking game for kids","Snap one photo of your fridge and Fridge Roulette turns it into a cooking challenge. Two YOLO models and ML Kit label reading find the food, then a Qwen2.5 0.5B model writes a kid-safe recipe word by word \u2014 entirely on the phone, with no account, ads, or analytics.",B.Ej,B.Ex,"Android \xb7 Offline",B.AC,B.Du,5.4)
+B.Fk=s(["SQLite is the source of truth, with delta sync between devices","QR-paired hotspot ordering over local Wi-Fi discovery","PDF invoices, templates, and role-based local profiles"],t.s)
+B.Fg=s(["Flutter","SQLite","Windows","Wi-Fi Direct","Google Play"],t.s)
+B.Al=new A.O(1,0,0.8980392156862745,1,B.h)
+B.IZ=new A.mb("View on Google Play",u.x)
+B.J_=new A.mb("View source","https://github.com/SarthakGupta2912/LIMS")
+B.E2=s([B.IZ,B.J_],t.ZP)
+B.IX=new A.oR("LIMS","Offline-first billing & local shop ordering","LIMS gives small shops a complete billing and order desk without a cloud backend. It runs on Android and Windows, keeps products, invoices, and orders in local SQLite, and lets customers join a shop hotspot by QR to browse the menu, place orders, and track pickup over the local network.",B.Fk,B.Fg,"Google Play \xb7 Windows",B.Al,B.E2,6.4)
+B.Ei=s(["AI roadmaps and coaching through user-chosen OpenRouter models","Prerequisite-locked steps with difficulty, time and XP","Live on Google Play with saved progress and no data collected"],t.s)
+B.EU=s(["Flutter","OpenRouter AI","Google Play","English + Hindi"],t.s)
+B.Ax=new A.O(1,0.9019607843137255,0.7450980392156863,0.5411764705882353,B.h)
+B.J2=new A.mb("View on Google Play",u.r)
+B.EB=s([B.J2],t.ZP)
+B.IV=new A.oR("PathKosh","AI skill trees for any learning goal","PathKosh turns a big goal into a clear skill tree. Tell Forge AI what you want to learn, your level and timeline, and it builds a step-by-step roadmap with prerequisites, difficulty, time estimates and XP. Chat for guidance, track progress, and pick up where you left off \u2014 in English or Hindi.",B.Ei,B.EU,"Google Play \xb7 Live",B.Ax,B.EB,5.9)
+B.Ek=s(["Unity algorithm visualizers \u2014 FCFS, SSTF, SCAN and LOOK, plus C# quiz games","Flutter packages & apps \u2014 kinetic_lens_effect, contacts and task apps","DSA & core coding \u2014 search, arrays, randomization and OOP in C/C++/Java"],t.s)
+B.Ff=s(["Flutter","Unity","C#","Dart","C/C++","DSA"],t.s)
+B.J0=new A.mb("Explore repositories","https://github.com/SarthakGupta2912")
+B.EY=s([B.J0],t.ZP)
+B.IW=new A.oR("More on GitHub","The builds that do not fit in a store listing","Algorithm visualizers, Flutter experiments and the builds that do not fit in a store listing. Unity disk-scheduling demos (FCFS, SSTF, SCAN, LOOK) and C# quiz games sit beside Flutter packages like kinetic_lens_effect, contacts and task apps, with DSA work in C/C++/Java.",B.Ek,B.Ff,"Open source",B.x,B.EY,4.8)
+B.m1=s([B.IY,B.IX,B.IV,B.IW],A.a6("t<oR>"))
 B.bz=new A.kw(0,"left")
 B.bc=new A.kw(1,"right")
 B.ej=new A.kw(2,"center")
@@ -88210,16 +88235,16 @@ B.xP=new A.l5("I built Fridge Roulette, a 100% on-device AI cooking game.",null,
 B.xS=new A.l5("LIMS is now on Google Play. Offline-first billing and local shop ordering for Android and Windows. ","View on Google Play",u.x)
 B.E_=s([B.xR,B.xO,B.xQ,B.xP,B.xS],A.a6("t<l5>"))
 B.Fo=new A.oj("en",null,"US")
-B.m1=s([B.Fo],t.ss)
-B.m2=s([0,41,61,101,131,181,251,301,360],t.n)
+B.m2=s([B.Fo],t.ss)
+B.m3=s([0,41,61,101,131,181,251,301,360],t.n)
 B.Sh=new A.kL(0,0)
 B.Sm=new A.kL(1,0.05)
 B.Sk=new A.kL(3,0.08)
 B.Sl=new A.kL(6,0.11)
 B.Sj=new A.kL(8,0.12)
 B.Si=new A.kL(12,0.14)
-B.m3=s([B.Sh,B.Sm,B.Sk,B.Sl,B.Sj,B.Si],A.a6("t<kL>"))
-B.m4=s([0,21,51,121,151,191,271,321,360],t.n)
+B.m4=s([B.Sh,B.Sm,B.Sk,B.Sl,B.Sj,B.Si],A.a6("t<kL>"))
+B.m5=s([0,21,51,121,151,191,271,321,360],t.n)
 B.F1=s(["Flutter & Dart","Android \xb7 iOS \xb7 Windows","Offline-First Architecture","Stripe & Payment Flows"],t.s)
 B.LK=new A.pd("Mobile & Desktop",B.F1)
 B.Ew=s(["On-Device LLMs (LiteRT)","YOLO & MediaPipe","ML Kit / OCR Pipelines","RAG & MCP Systems"],t.s)
@@ -88272,31 +88297,6 @@ B.Sd=new A.kK(B.xu,B.xv)
 B.Se=new A.kK(B.xv,B.xu)
 B.Ev=s([B.Sc,B.Sf,B.Sd,B.Se],A.a6("t<kK>"))
 B.Ez=s([35,30,20,25,30,35,30,25,25],t.n)
-B.Ej=s(["100% on-device inference \u2014 photos never leave the phone","Qwen2.5 0.5B streamed token-by-token via MediaPipe","COCO + FoodSeg103 detectors and a 96-food catalog"],t.s)
-B.Ex=s(["Flutter","On-Device LLM","YOLO","ML Kit OCR"],t.s)
-B.AC=new A.O(1,0.2901960784313726,0.8705882352941177,0.5019607843137255,B.h)
-B.J1=new A.mb("View source","https://github.com/SarthakGupta2912/Fridge-Roulette")
-B.Du=s([B.J1],t.ZP)
-B.IY=new A.oR("Fridge Roulette","On-device AI cooking game for kids","Snap one photo of your fridge and Fridge Roulette turns it into a cooking challenge. Two YOLO models and ML Kit label reading find the food, then a Qwen2.5 0.5B model writes a kid-safe recipe word by word \u2014 entirely on the phone, with no account, ads, or analytics.",B.Ej,B.Ex,"Android \xb7 Offline",B.AC,B.Du,5.4)
-B.Fk=s(["SQLite is the source of truth, with delta sync between devices","QR-paired hotspot ordering over local Wi-Fi discovery","PDF invoices, templates, and role-based local profiles"],t.s)
-B.Fg=s(["Flutter","SQLite","Windows","Wi-Fi Direct","Google Play"],t.s)
-B.Al=new A.O(1,0,0.8980392156862745,1,B.h)
-B.IZ=new A.mb("View on Google Play",u.x)
-B.J_=new A.mb("View source","https://github.com/SarthakGupta2912/LIMS")
-B.E2=s([B.IZ,B.J_],t.ZP)
-B.IX=new A.oR("LIMS","Offline-first billing & local shop ordering","LIMS gives small shops a complete billing and order desk without a cloud backend. It runs on Android and Windows, keeps products, invoices, and orders in local SQLite, and lets customers join a shop hotspot by QR to browse the menu, place orders, and track pickup over the local network.",B.Fk,B.Fg,"Google Play \xb7 Windows",B.Al,B.E2,6.4)
-B.Ei=s(["AI roadmaps and coaching through user-chosen OpenRouter models","Prerequisite-locked steps with difficulty, time and XP","Live on Google Play with saved progress and no data collected"],t.s)
-B.EU=s(["Flutter","OpenRouter AI","Google Play","English + Hindi"],t.s)
-B.Ax=new A.O(1,0.9019607843137255,0.7450980392156863,0.5411764705882353,B.h)
-B.J2=new A.mb("View on Google Play",u.r)
-B.EB=s([B.J2],t.ZP)
-B.IW=new A.oR("PathKosh","AI skill trees for any learning goal","PathKosh turns a big goal into a clear skill tree. Tell Forge AI what you want to learn, your level and timeline, and it builds a step-by-step roadmap with prerequisites, difficulty, time estimates and XP. Chat for guidance, track progress, and pick up where you left off \u2014 in English or Hindi.",B.Ei,B.EU,"Google Play \xb7 Live",B.Ax,B.EB,5.9)
-B.Ek=s(["Unity algorithm visualizers \u2014 FCFS, SSTF, SCAN and LOOK, plus C# quiz games","Flutter packages & apps \u2014 kinetic_lens_effect, contacts and task apps","DSA & core coding \u2014 search, arrays, randomization and OOP in C/C++/Java"],t.s)
-B.Ff=s(["Flutter","Unity","C#","Dart","C/C++","DSA"],t.s)
-B.J0=new A.mb("Explore repositories","https://github.com/SarthakGupta2912")
-B.EY=s([B.J0],t.ZP)
-B.IV=new A.oR("More on GitHub","The builds that do not fit in a store listing","Algorithm visualizers, Flutter experiments and the builds that do not fit in a store listing.",B.Ek,B.Ff,"Open source",B.x,B.EY,4.8)
-B.m5=s([B.IY,B.IX,B.IW,B.IV],A.a6("t<oR>"))
 B.EC=s(["click","scroll"],t.s)
 B.hi=new A.l6()
 B.jq=new A.Kh(1,"page")
