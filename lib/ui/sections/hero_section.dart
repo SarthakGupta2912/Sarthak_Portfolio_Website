@@ -19,12 +19,12 @@ class HeroSection extends StatelessWidget {
         final fontSize = width >= 1320
             ? 58.0
             : width >= 1080
-                ? 54.0
-                : width >= 820
-                    ? 46.0
-                    : width >= 520
-                        ? 36.0
-                        : 30.0;
+            ? 54.0
+            : width >= 820
+            ? 46.0
+            : width >= 520
+            ? 36.0
+            : 30.0;
         final gutter = contentGutter(width);
 
         return ContentScrim(
@@ -60,29 +60,39 @@ class HeroSection extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            _AvailabilityLine(location: PortfolioContent.profile.location),
+                            _LocationLine(
+                              location: PortfolioContent.profile.location,
+                            ),
                             const SizedBox(height: 22),
                             ConstrainedBox(
                               constraints: const BoxConstraints(maxWidth: 820),
                               child: Text.rich(
                                 TextSpan(
                                   children: [
-                                    TextSpan(text: PortfolioContent.profile.headlineLead),
                                     TextSpan(
-                                      text: PortfolioContent.profile.headlineStrong,
+                                      text:
+                                          PortfolioContent.profile.headlineLead,
+                                    ),
+                                    TextSpan(
+                                      text: PortfolioContent
+                                          .profile
+                                          .headlineStrong,
                                       style: const TextStyle(
                                         color: Palette.ink,
                                       ),
                                     ),
                                     const TextSpan(text: ', '),
                                     TextSpan(
-                                      text: PortfolioContent.profile.headlineAccent,
+                                      text: PortfolioContent
+                                          .profile
+                                          .headlineAccent,
                                       style: const TextStyle(
                                         color: Palette.accent,
                                       ),
                                     ),
                                     TextSpan(
-                                      text: ' and ${PortfolioContent.profile.headlineTail}',
+                                      text:
+                                          ' and ${PortfolioContent.profile.headlineTail}',
                                     ),
                                   ],
                                 ),
@@ -93,17 +103,7 @@ class HeroSection extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            const SizedBox(height: 24),
-                            ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 460),
-                              child: Text(
-                                PortfolioContent.profile.availability,
-                                style: Type.body(
-                                  size: compact ? 14 : 15.5,
-                                  color: Palette.muted,
-                                ),
-                              ),
-                            ),
+                            const SizedBox(height: 28),
                           ],
                         ),
                       ),
@@ -169,8 +169,8 @@ class HeroSection extends StatelessWidget {
   }
 }
 
-class _AvailabilityLine extends StatelessWidget {
-  const _AvailabilityLine({required this.location});
+class _LocationLine extends StatelessWidget {
+  const _LocationLine({required this.location});
 
   final String location;
 
@@ -183,7 +183,7 @@ class _AvailabilityLine extends StatelessWidget {
         const SizedBox(width: 9),
         Flexible(
           child: Text(
-            'AVAILABLE FOR WORK  ·  $location',
+            'BASED IN $location',
             style: Type.label(size: 8.5, color: Palette.ink, tracking: 1.9),
             overflow: TextOverflow.ellipsis,
           ),
@@ -267,17 +267,17 @@ class _PortraitCard extends StatelessWidget {
                     filterQuality: FilterQuality.medium,
                     errorBuilder: (context, error, stackTrace) =>
                         const ColoredBox(
-                      color: Palette.surface,
-                      child: Center(
-                        child: Text(
-                          'SG',
-                          style: TextStyle(
-                            fontFamily: 'Inter',
-                            color: Palette.faint,
+                          color: Palette.surface,
+                          child: Center(
+                            child: Text(
+                              'SG',
+                              style: TextStyle(
+                                fontFamily: 'Inter',
+                                color: Palette.faint,
+                              ),
+                            ),
                           ),
                         ),
-                      ),
-                    ),
                   ),
                 ),
                 DecoratedBox(

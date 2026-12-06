@@ -11,7 +11,6 @@ class Profile {
     required this.github,
     required this.linkedin,
     required this.portfolio,
-    required this.availability,
     required this.headlineLead,
     required this.headlineStrong,
     required this.headlineAccent,
@@ -26,7 +25,6 @@ class Profile {
   final String github;
   final String linkedin;
   final String portfolio;
-  final String availability;
 
   /// "I build " + [headlineStrong] + ", " + [headlineAccent] + " and " +
   /// [headlineTail]. Broken into runs so the accent word can be coloured.
@@ -163,13 +161,12 @@ class PortfolioContent {
     email: 'sarthakgupta2912@gmail.com',
     github: 'https://github.com/SarthakGupta2912',
     linkedin: 'https://www.linkedin.com/in/sarthakgupta2912/',
-    portfolio:
-        'https://sarthakgupta2912.github.io/Sarthak_Portfolio_Website/',
-    availability: 'Open to Flutter & AI roles',
+    portfolio: 'https://sarthakgupta2912.github.io/Sarthak_Portfolio_Website/',
     headlineLead: 'I build ',
     headlineStrong: 'offline-first products',
     headlineAccent: 'on-device AI',
-    headlineTail: 'immersive experiences across mobile, desktop and game engines.',
+    headlineTail:
+        'immersive experiences across mobile, desktop and game engines.',
     stack: 'FLUTTER  ·  DART  ·  AI  ·  UNITY',
   );
 
@@ -181,8 +178,7 @@ class PortfolioContent {
     notes: [
       'I build production apps for Android, iOS and Windows.',
       "I'm exploring on-device LLMs, RAG, MCP and computer vision.",
-      "I've shipped PathKosh to Google Play and built Fridge Roulette, a 100% on-device AI cooking game.",
-      "I'm open to Flutter, mobile and AI application developer roles.",
+      "I've shipped PathKosh and LIMS to Google Play and built Fridge Roulette, a 100% on-device AI cooking game.",
     ],
   );
 
@@ -251,12 +247,12 @@ class PortfolioContent {
         'QR-paired hotspot ordering over local Wi-Fi discovery',
         'PDF invoices, templates, and role-based local profiles',
       ],
-      tags: ['Flutter', 'SQLite', 'Wi-Fi Direct', 'Windows'],
-      status: 'Android · Windows',
+      tags: ['Flutter', 'SQLite', 'Windows', 'Wi-Fi Direct', 'Google Play'],
+      status: 'Google Play · Windows',
       accent: Color(0xFF00E5FF),
       links: [
         ProjectLink(
-          label: 'Google Play',
+          label: 'View on Google Play',
           url: 'https://play.google.com/store/apps/details?id=com.Sarthak.lims',
         ),
         ProjectLink(
@@ -322,7 +318,7 @@ class PortfolioContent {
       ],
     ),
     SkillGroup(
-      title: 'On-Device AI',
+      title: 'AI',
       items: [
         'On-Device LLMs (LiteRT)',
         'YOLO & MediaPipe',

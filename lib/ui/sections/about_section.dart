@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../content/content.dart';
 import '../../core/palette.dart';
+import '../links.dart';
 import '../section_frame.dart';
 
 class AboutSection extends StatelessWidget {
@@ -39,12 +40,19 @@ class AboutSection extends StatelessWidget {
             ),
             const SizedBox(height: 34),
             const _NotesList(),
+            const SizedBox(height: 28),
+            const _ShippedBuild(),
           ],
         );
 
         return ContentScrim(
           child: Padding(
-            padding: EdgeInsets.fromLTRB(gutter, contentTop(width), gutter, 110),
+            padding: EdgeInsets.fromLTRB(
+              gutter,
+              contentTop(width),
+              gutter,
+              110,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -111,6 +119,73 @@ class _NotesList extends StatelessWidget {
   }
 }
 
+class _ShippedBuild extends StatelessWidget {
+  const _ShippedBuild();
+
+  @override
+  Widget build(BuildContext context) {
+    final project = PortfolioContent.projects.firstWhere(
+      (entry) => entry.title == 'LIMS',
+    );
+    final play = project.links.firstWhere(
+      (link) => link.url.contains('play.google.com'),
+    );
+    final source = project.links.firstWhere(
+      (link) => link.url.contains('github.com'),
+    );
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+      decoration: BoxDecoration(
+        color: Palette.surface.withValues(alpha: 0.94),
+        border: Border.all(color: Palette.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(width: 5, height: 5, color: project.accent),
+              const SizedBox(width: 8),
+              Text(
+                'SHIPPED · GOOGLE PLAY',
+                style: Type.label(
+                  size: 7.5,
+                  color: project.accent,
+                  tracking: 1.4,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Text(project.title, style: Type.display(size: 24, tracking: -0.025)),
+          const SizedBox(height: 6),
+          Text(project.tagline, style: Type.body(size: 12.5, height: 1.55)),
+          const SizedBox(height: 14),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              GhostButton(
+                label: play.label,
+                icon: '↗',
+                onTap: () => openExternal(play.url),
+                semanticLabel: '${play.label} — ${project.title}',
+              ),
+              GhostButton(
+                label: source.label,
+                icon: '↗',
+                onTap: () => openExternal(source.url),
+                semanticLabel: '${source.label} — ${project.title}',
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _ExperienceColumn extends StatelessWidget {
   const _ExperienceColumn();
 
@@ -126,10 +201,7 @@ class _ExperienceColumn extends StatelessWidget {
               style: Type.label(size: 8.5, color: Palette.ink),
             ),
             const Spacer(),
-            Text(
-              '03 ENTRIES',
-              style: Type.mono(size: 8, color: Palette.faint),
-            ),
+            Text('03 ENTRIES', style: Type.mono(size: 8, color: Palette.faint)),
           ],
         ),
         const SizedBox(height: 10),
@@ -142,7 +214,6 @@ class _ExperienceColumn extends StatelessWidget {
           spacing: 8,
           runSpacing: 8,
           children: [
-            _Badge(label: PortfolioContent.profile.availability),
             _Badge(label: '${PortfolioContent.profile.location} · Remote'),
           ],
         ),

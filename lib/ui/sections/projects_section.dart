@@ -194,9 +194,13 @@ class _ProjectCardState extends State<_ProjectCard> {
                       const SizedBox(width: 9),
                       Container(width: 16, height: 1, color: Palette.faint),
                       const Spacer(),
-                      Text(
-                        project.status.toUpperCase(),
-                        style: Type.mono(size: 7.5, color: Palette.muted),
+                      Flexible(
+                        child: Text(
+                          project.status.toUpperCase(),
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.right,
+                          style: Type.mono(size: 7.5, color: Palette.muted),
+                        ),
                       ),
                     ],
                   ),

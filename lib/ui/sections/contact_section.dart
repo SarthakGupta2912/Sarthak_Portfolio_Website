@@ -42,18 +42,21 @@ class ContactSection extends StatelessWidget {
                   label: 'Send a signal',
                   icon: '↗',
                   filled: true,
-                  onTap: () => openExternal('mailto:${PortfolioContent.profile.email}'),
+                  onTap: () =>
+                      openExternal('mailto:${PortfolioContent.profile.email}'),
                   semanticLabel: 'Email Sarthak Gupta',
                 ),
-                _CopyEmail(onCopied: () {
-                  ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-                    const SnackBar(
-                      content: Text('Email copied'),
-                      duration: Duration(seconds: 2),
-                      backgroundColor: Palette.surface,
-                    ),
-                  );
-                }),
+                _CopyEmail(
+                  onCopied: () {
+                    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                      const SnackBar(
+                        content: Text('Email copied'),
+                        duration: Duration(seconds: 2),
+                        backgroundColor: Palette.surface,
+                      ),
+                    );
+                  },
+                ),
               ],
             ),
           ],
@@ -102,29 +105,35 @@ class _Channels extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final channels = <({String label, String value, String url})>[
-      (label: 'Email', value: PortfolioContent.profile.email, url: 'mailto:${PortfolioContent.profile.email}'),
+      (
+        label: 'Email',
+        value: PortfolioContent.profile.email,
+        url: 'mailto:${PortfolioContent.profile.email}',
+      ),
       (
         label: 'LinkedIn',
         value: 'in/sarthakgupta2912',
         url: PortfolioContent.profile.linkedin,
       ),
-      (label: 'GitHub', value: 'SarthakGupta2912', url: PortfolioContent.profile.github),
-      (label: 'Portfolio', value: 'live site', url: PortfolioContent.profile.portfolio),
+      (
+        label: 'GitHub',
+        value: 'SarthakGupta2912',
+        url: PortfolioContent.profile.github,
+      ),
+      (
+        label: 'Portfolio',
+        value: 'live site',
+        url: PortfolioContent.profile.portfolio,
+      ),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
-            Text(
-              'CHANNELS',
-              style: Type.label(size: 8.5, color: Palette.ink),
-            ),
+            Text('CHANNELS', style: Type.label(size: 8.5, color: Palette.ink)),
             const Spacer(),
-            Text(
-              '04',
-              style: Type.mono(size: 8, color: Palette.faint),
-            ),
+            Text('04', style: Type.mono(size: 8, color: Palette.faint)),
           ],
         ),
         const SizedBox(height: 10),
@@ -149,7 +158,7 @@ class _Channels extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                PortfolioContent.profile.availability.toUpperCase(),
+                '${PortfolioContent.profile.location} · Remote'.toUpperCase(),
                 style: Type.label(
                   size: 7.5,
                   color: Palette.muted,
@@ -215,9 +224,7 @@ class _ChannelRowState extends State<_ChannelRow> {
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 15),
               decoration: BoxDecoration(
-                border: const Border(
-                  bottom: BorderSide(color: Palette.line),
-                ),
+                border: const Border(bottom: BorderSide(color: Palette.line)),
                 color: active
                     ? Palette.accent.withValues(alpha: 0.035)
                     : Colors.transparent,
@@ -279,7 +286,9 @@ class _CopyEmailState extends State<_CopyEmail> {
   bool _copied = false;
 
   Future<void> _copy() async {
-    await Clipboard.setData(ClipboardData(text: PortfolioContent.profile.email));
+    await Clipboard.setData(
+      ClipboardData(text: PortfolioContent.profile.email),
+    );
     if (!mounted) return;
     setState(() => _copied = true);
     widget.onCopied();
