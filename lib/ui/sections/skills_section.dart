@@ -17,12 +17,19 @@ class SkillsSection extends StatelessWidget {
         final gutter = contentGutter(width);
         final twoUp = width >= 900;
         final gap = 14.0;
-        final columnWidth = twoUp ? (width - gutter * 2 - gap) / 2 : width - gutter * 2;
+        final columnWidth = twoUp
+            ? (width - gutter * 2 - gap) / 2
+            : width - gutter * 2;
         final titleSize = width >= 1000 ? 54.0 : (width >= 640 ? 44.0 : 34.0);
 
         return ContentScrim(
           child: Padding(
-            padding: EdgeInsets.fromLTRB(gutter, contentTop(width), gutter, 110),
+            padding: EdgeInsets.fromLTRB(
+              gutter,
+              contentTop(width),
+              gutter,
+              110,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -36,8 +43,8 @@ class SkillsSection extends StatelessWidget {
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 560),
                   child: Text(
-                    'Four orbits: product engineering, on-device intelligence, '
-                    'game development and the fundamentals underneath.',
+                    'Four orbits: product engineering, AI, game development '
+                    'and the fundamentals underneath.',
                     style: Type.body(size: 14, height: 1.65),
                   ),
                 ),
@@ -46,9 +53,11 @@ class SkillsSection extends StatelessWidget {
                   spacing: gap,
                   runSpacing: gap,
                   children: [
-                    for (var i = 0;
-                        i < PortfolioContent.skillGroups.length;
-                        i++)
+                    for (
+                      var i = 0;
+                      i < PortfolioContent.skillGroups.length;
+                      i++
+                    )
                       SizedBox(
                         width: columnWidth,
                         child: _SkillCard(
@@ -108,7 +117,9 @@ class _SkillCardState extends State<_SkillCard> {
               ? Color.lerp(Palette.surface, Palette.accent, 0.06)
               : Palette.surface.withValues(alpha: 0.94),
           border: Border.all(
-            color: _hovered ? Palette.accent.withValues(alpha: 0.5) : Palette.line,
+            color: _hovered
+                ? Palette.accent.withValues(alpha: 0.5)
+                : Palette.line,
           ),
         ),
         child: Column(
@@ -150,7 +161,9 @@ class _SkillCardState extends State<_SkillCard> {
                         width: 4,
                         height: 4,
                         decoration: BoxDecoration(
-                          color: accent.withValues(alpha: _hovered ? 0.9 : 0.45),
+                          color: accent.withValues(
+                            alpha: _hovered ? 0.9 : 0.45,
+                          ),
                           shape: BoxShape.circle,
                         ),
                       ),
@@ -224,8 +237,9 @@ class _OrbitPainter extends CustomPainter {
         center: center + Offset(0, math.sin(seed + i) * 2),
         radius: radius,
       );
-      stroke.color = (i == seed % 3 ? color : Palette.ink)
-          .withValues(alpha: active ? 0.55 : 0.22);
+      stroke.color = (i == seed % 3 ? color : Palette.ink).withValues(
+        alpha: active ? 0.55 : 0.22,
+      );
       canvas.save();
       canvas.translate(center.dx, center.dy);
       canvas.rotate(seed * 0.5 + i * 0.8);
