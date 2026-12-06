@@ -187,8 +187,11 @@ class PortfolioContent {
       AboutNote('I build production apps for Android, iOS and Windows.'),
       AboutNote("I'm exploring on-device LLMs, RAG, MCP and computer vision."),
       AboutNote(
-        "I've shipped PathKosh to Google Play and built Fridge Roulette, a 100% on-device AI cooking game.",
+        "I've shipped PathKosh to Google Play. ",
+        linkLabel: 'View on Google Play',
+        linkUrl: 'https://play.google.com/store/apps/details?id=com.Sarthak.pathkosh',
       ),
+      AboutNote('I built Fridge Roulette, a 100% on-device AI cooking game.'),
       AboutNote(
         'LIMS is now on Google Play. Offline-first billing and local shop ordering for Android and Windows. ',
         linkLabel: 'View on Google Play',
