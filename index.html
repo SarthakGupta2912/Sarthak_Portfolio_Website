@@ -420,6 +420,20 @@
       opacity: 0.75;
     }
 
+    /* Inline links inside running copy: readable as links, never as a
+       separate highlighted block. */
+    .inline-link {
+      color: inherit;
+      text-decoration: none;
+      border-bottom: 1px solid #4c4c47;
+    }
+
+    .inline-link:hover,
+    .inline-link:focus-visible {
+      color: #ededd3;
+      border-bottom-color: #c8ff3d;
+    }
+
     .lite-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -885,8 +899,8 @@
             <li>I build production apps for Android, iOS and Windows.</li>
             <li>I'm exploring on-device LLMs, RAG, MCP and computer vision.</li>
             <li>I've shipped PathKosh to Google Play and built Fridge Roulette, a 100% on-device AI cooking game.</li>
+            <li>LIMS is now on Google Play. Offline-first billing and local shop ordering for Android and Windows. <a class="inline-link" href="https://play.google.com/store/apps/details?id=com.Sarthak.lims">View on Google Play</a>.</li>
           </ul>
-          <p class="lite-body" style="margin-top:20px"><strong style="color:#ededd3;font-weight:400">LIMS is now on Google Play.</strong> Offline-first billing and local shop ordering for Android and Windows. <a href="https://play.google.com/store/apps/details?id=com.Sarthak.lims" style="color:#c8ff3d;text-decoration:none;border-bottom:1px solid rgba(200,255,61,.4)">View on Google Play</a>.</p>
         </section>
 
         <section class="lite-section" id="experience">
@@ -1101,7 +1115,7 @@
         var intro;
         if (why === 'webgl') {
           if (isBrave) {
-            intro = '<strong>Lightweight edition.</strong> Brave is not using its GPU right now: WebGL is disabled because the graphics process has crashed, so the 3D scene cannot run. This is a Brave/GPU issue, not the site. Open <code>brave://gpu</code>, fully quit and reopen Brave, reset <code>brave://flags</code>, and update Brave and your graphics driver. Once WebGL is healthy, ';
+            intro = '<strong>Lightweight edition.</strong> Brave is not using its GPU right now: WebGL is disabled because the graphics process has crashed, so the 3D scene cannot run. This is a Brave/GPU issue, not the site. This page keeps checking and reopens the 3D edition automatically when WebGL comes back. If it stays down, open <code>brave://gpu</code>, fully quit and reopen Brave, reset <code>brave://flags</code>, and update Brave and your graphics driver. You can also ';
           } else {
             intro = '<strong>Lightweight edition.</strong> Your browser has WebGL turned off or blocked, so the 3D scene cannot run. ' +
               'To see the interactive version, enable hardware acceleration in the browser settings, allow WebGL for this site, then ';
@@ -1110,7 +1124,7 @@
           intro = '<strong>Lightweight edition.</strong> This browser is drawing WebGL in software, which makes the 3D scene very slow. ' +
             'Turn on hardware acceleration for the full experience, then ';
         } else if (why === 'gpu') {
-          intro = '<strong>Lightweight edition.</strong> The browser lost its GPU connection while the 3D scene was running, so the smooth static version took over. Restart the browser, then ';
+          intro = '<strong>Lightweight edition.</strong> The browser lost its GPU connection while the 3D scene was running, so the smooth static version took over. This page keeps checking and reopens the 3D edition automatically when the GPU comes back; if it does not, restart the browser. You can ';
         } else if (why === 'slow') {
           intro = '<strong>Lightweight edition.</strong> The 3D scene did not hold a usable frame rate on this device, so this faster version took over. You can ';
         } else if (why === 'boot') {
@@ -1127,6 +1141,60 @@
         if (liteReason && note) note.innerHTML = noteHtml(liteReason);
       }
 
+      // WebGL can come back on its own: Chromium relaunches a crashed GPU
+      // process on demand, but that can take much longer than the first
+      // probe. While Lite is showing for a GPU reason, keep checking and
+      // reopen the 3D edition as soon as a real context exists again. The
+      // retry counter in the URL stops a loop if the scene keeps crashing it.
+      var webglTimer = null;
+      var webglChecks = 0;
+      var webglMaxChecks = 20;
+
+      function recoverTries() {
+        try {
+          var query = new URLSearchParams(window.location.search);
+          return parseInt(query.get('retry') || '0', 10) || 0;
+        } catch (error) {
+          return 0;
+        }
+      }
+
+      function interactiveUrl() {
+        try {
+          var url = new URL(window.location.href);
+          url.searchParams.delete('lite');
+          url.searchParams.delete('why');
+          url.searchParams.set('force', '1');
+          url.searchParams.set('retry', String(recoverTries() + 1));
+          return url.toString();
+        } catch (error) {
+          return null;
+        }
+      }
+
+      function checkWebgl() {
+        webglTimer = null;
+        if (booted || window.__sgLitePending) return;
+        if (recoverTries() >= 2) return;
+        var state = probeGL();
+        if (state.webgl2 || (state.webgl1 && !state.software)) {
+          var url = interactiveUrl();
+          if (url) window.location.replace(url);
+          return;
+        }
+        webglChecks += 1;
+        if (webglChecks < webglMaxChecks) {
+          webglTimer = window.setTimeout(checkWebgl, 3000);
+        }
+      }
+
+      function watchForWebgl() {
+        if (webglTimer) return;
+        if (liteReason !== 'webgl' && liteReason !== 'gpu') return;
+        if (recoverTries() >= 2) return;
+        webglTimer = window.setTimeout(checkWebgl, 3000);
+      }
+
       function showLite(why) {
         if (booted) return;
         liteReason = why || 'manual';
@@ -1138,6 +1206,7 @@
           fallback.scrollTop = 0;
         }
         refreshNote();
+        watchForWebgl();
       }
 
       // Only used to word the fallback note. Routing never depends on the
@@ -1453,6 +1522,20 @@
       var year = String(new Date().getFullYear());
       var nodes = document.querySelectorAll('[data-year]');
       for (var i = 0; i < nodes.length; i++) nodes[i].textContent = year;
+    })();
+
+    // Email links open the mail app with the address in "To"; also copy it
+    // so it can be pasted when the browser has no mail handler registered.
+    (function () {
+      var links = document.querySelectorAll('a[href^="mailto:"]');
+      for (var i = 0; i < links.length; i++) {
+        links[i].addEventListener('click', function () {
+          var address = this.getAttribute('href').replace(/^mailto:/, '').split('?')[0];
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(address).catch(function () {});
+          }
+        });
+      }
     })();
   </script>
 </body>
