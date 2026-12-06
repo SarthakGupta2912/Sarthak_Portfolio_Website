@@ -1,130 +1,126 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
+    Flutter replaces /Sarthak_Portfolio_Website/ with the --base-href value at build time.
+    GitHub Pages serves this project from /Sarthak_Portfolio_Website/.
   -->
   <base href="/Sarthak_Portfolio_Website/">
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="dark">
-  <meta name="description" content="Sarthak Gupta — Flutter engineer building offline-first products and on-device AI. Selected builds: Fridge Roulette, LIMS and PathKosh on Google Play.">
   <meta name="theme-color" content="#050505">
-  <meta property="og:title" content="Sarthak Gupta | Portfolio">
-  <meta property="og:description" content="Flutter engineer building offline-first products and on-device AI — Fridge Roulette, LIMS, PathKosh and more.">
-  <meta property="og:type" content="website">
+  <meta name="description" content="Sarthak Gupta — Flutter engineer building offline-first products and on-device AI. Selected builds: Fridge Roulette, LIMS and PathKosh on Google Play.">
+  <meta name="author" content="Sarthak Gupta">
+  <meta name="robots" content="index, follow">
 
-  <!-- iOS meta tags & icons -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Sarthak Gupta">
+  <meta property="og:title" content="Sarthak Gupta | Signal in the Dark">
+  <meta property="og:description" content="Flutter engineer building offline-first products and on-device AI — Fridge Roulette, LIMS, PathKosh and more.">
+  <meta property="og:url" content="https://sarthakgupta2912.github.io/Sarthak_Portfolio_Website/">
+  <meta property="og:image" content="https://sarthakgupta2912.github.io/Sarthak_Portfolio_Website/icons/Icon-512.png">
+  <meta property="og:image:alt" content="Sarthak Gupta — Flutter and on-device AI engineer">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Sarthak Gupta | Signal in the Dark">
+  <meta name="twitter:description" content="Flutter engineer building offline-first products and on-device AI.">
+  <meta name="twitter:image" content="https://sarthakgupta2912.github.io/Sarthak_Portfolio_Website/icons/Icon-512.png">
+
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Sarthak Gupta">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/Icon-180.png">
 
-  <!-- Favicon -->
-  <link rel="icon" type="image/png" href="favicon.png"/>
-
-  <title>Sarthak Gupta | Flutter &amp; On-Device AI Engineer</title>
+  <link rel="icon" type="image/png" href="favicon.png">
   <link rel="manifest" href="manifest.json">
+  <title>Sarthak Gupta | Signal in the Dark</title>
 
-  <!-- Start the two network-heavy dependencies while the bootstrap is still
-       parsing. CanvasKit is served from gstatic, so open its connection first. -->
-  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-  <link rel="dns-prefetch" href="https://www.gstatic.com">
+  <!-- No third-party runtime requests: CanvasKit, fonts and the 3D scene are
+       all served from this origin. -->
   <link rel="preload" href="main.dart.js" as="script">
   <link rel="preload" href="flutter_bootstrap.js" as="script">
-  <link rel="preload" href="assets/FontManifest.json" as="fetch" crossorigin>
-  <link rel="preload" href="assets/AssetManifest.bin.json" as="fetch" crossorigin>
   <link rel="preload" href="assets/assets/fonts/Inter-Regular.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="preload" href="assets/assets/fonts/Inter-Medium.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="assets/assets/fonts/Inter-Bold.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="preload" href="assets/assets/fonts/Poppins-Regular.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="assets/assets/fonts/Poppins-Medium.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="preload" href="assets/assets/fonts/Poppins-SemiBold.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="preload" href="assets/fonts/MaterialIcons-Regular.otf" as="font" type="font/otf" crossorigin>
-  <link rel="preload" href="assets/assets/hero_portrait.webp" as="image" fetchpriority="low">
-
-  <script>
-    // Match the loader's Chromium CanvasKit selection so the wasm download can
-    // begin before main.dart.js has initialized. Keep the engine revision in
-    // sync with flutter_bootstrap.js when upgrading Flutter.
-    (function () {
-      var isBlink =
-        navigator.vendor === 'Google Inc.' ||
-        navigator.userAgent.indexOf('Edg/') !== -1;
-      var hasImageCodecs =
-        typeof ImageDecoder !== 'undefined' && isBlink;
-      var hasChromiumBreakIterators =
-        typeof Intl.v8BreakIterator !== 'undefined' &&
-        typeof Intl.Segmenter !== 'undefined';
-
-      if (!hasImageCodecs || !hasChromiumBreakIterators) return;
-
-      var link = document.createElement('link');
-      link.rel = 'preload';
-      link.as = 'fetch';
-      link.crossOrigin = 'anonymous';
-      link.href =
-        'https://www.gstatic.com/flutter-canvaskit/' +
-        '83675ed27633283e7fc296c8bca22e841224c096' +
-        '/chromium/canvaskit.wasm';
-      document.head.appendChild(link);
-
-      var script = document.createElement('link');
-      script.rel = 'preload';
-      script.as = 'script';
-      script.crossOrigin = 'anonymous';
-      script.href =
-        'https://www.gstatic.com/flutter-canvaskit/' +
-        '83675ed27633283e7fc296c8bca22e841224c096' +
-        '/chromium/canvaskit.js';
-      document.head.appendChild(script);
-    })();
-  </script>
 
   <style>
+    @font-face {
+      font-family: "PortfolioInter";
+      src: url("assets/assets/fonts/Inter-Regular.ttf") format("truetype");
+      font-weight: 400;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "PortfolioInter";
+      src: url("assets/assets/fonts/Inter-Bold.ttf") format("truetype");
+      font-weight: 700;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "PortfolioPoppins";
+      src: url("assets/assets/fonts/Poppins-Medium.ttf") format("truetype");
+      font-weight: 500;
+      font-display: swap;
+    }
+
     html,
     body {
       margin: 0;
+      padding: 0;
       height: 100%;
       background: #050505;
+      overscroll-behavior: none;
+    }
+
+    /* The Three.js canvas is a rendering surface only. Let every pointer and
+       wheel event fall through to the Flutter scroll view above it. */
+    flt-platform-view,
+    flt-platform-view * {
+      pointer-events: none !important;
+      cursor: none !important;
     }
 
     #boot-shell {
       position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
       inset: 0;
       z-index: 9999;
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
+      color: #ededd3;
       background:
-        radial-gradient(circle at 18% 8%, rgba(0, 229, 255, 0.10), transparent 38%),
-        radial-gradient(circle at 92% 82%, rgba(0, 229, 255, 0.05), transparent 32%),
+        radial-gradient(circle at 74% 34%, rgba(200, 255, 61, 0.09), transparent 42%),
+        radial-gradient(circle at 12% 88%, rgba(200, 255, 61, 0.04), transparent 38%),
         #050505;
-      color: #fff;
-      font-family: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-      transition: opacity 360ms ease, visibility 360ms ease;
+      font-family: "PortfolioInter", "Segoe UI", system-ui, sans-serif;
+      transition: opacity 320ms ease, visibility 320ms ease;
     }
 
     #boot-shell::before {
       content: "";
       position: absolute;
       inset: 0;
-      background-image: radial-gradient(rgba(255, 255, 255, 0.10) 1px, transparent 1px);
-      background-size: 34px 34px;
-      opacity: 0.28;
+      background-image: radial-gradient(rgba(237, 237, 227, 0.12) 1px, transparent 1px);
+      background-size: 42px 42px;
+      opacity: 0.16;
+      pointer-events: none;
+    }
+
+    #boot-shell::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, transparent 38%, rgba(5, 5, 5, 0.86) 100%);
       pointer-events: none;
     }
 
@@ -134,173 +130,1322 @@
       pointer-events: none;
     }
 
+    /* ------------------------------------------------------------------
+       Lightweight edition.
+
+       This is a complete, hand-written copy of the portfolio. It is used when
+       the browser cannot run the WebGL app at a usable frame rate (Brave with
+       hardware acceleration off, strict shield settings, Internet Explorer,
+       or a failed engine boot). It is plain HTML/CSS, so it is smooth even
+       when WebGL and WebAssembly are unavailable.
+       ------------------------------------------------------------------ */
+    #static-fallback {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 10000;
+      display: none;
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      color: #ededd3;
+      background:
+        radial-gradient(circle at 76% 4%, rgba(200, 255, 61, 0.075), transparent 34%),
+        radial-gradient(circle at 4% 68%, rgba(0, 229, 255, 0.035), transparent 30%),
+        #050505;
+      font-family: "PortfolioInter", "Segoe UI", system-ui, sans-serif;
+    }
+
+    #static-fallback.is-visible {
+      display: block;
+    }
+
+    .lite-wrap {
+      width: calc(100% - 48px);
+      width: min(1180px, calc(100% - 48px));
+      margin: 0 auto;
+      padding: 26px 0 56px;
+      overflow-wrap: anywhere;
+    }
+
+    .lite-top {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 22px;
+      justify-content: space-between;
+      padding-bottom: 18px;
+      border-bottom: 1px solid #1d1d1a;
+    }
+
+    .lite-top > * {
+      min-width: 0;
+    }
+
+    .lite-brand {
+      flex: 0 0 auto;
+      color: #ededd3;
+      font-family: "PortfolioInter", "Segoe UI", system-ui, sans-serif;
+      font-size: 23px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      text-decoration: none;
+    }
+
+    .lite-brand span {
+      color: #c8ff3d;
+    }
+
+    .lite-role {
+      flex: 1;
+      color: #4c4c47;
+      font-family: "PortfolioPoppins", "Segoe UI", system-ui, sans-serif;
+      font-size: 9px;
+      letter-spacing: 2.4px;
+      text-transform: uppercase;
+    }
+
+    .lite-nav {
+      display: flex;
+      gap: 18px;
+      margin-left: auto;
+    }
+
+    .lite-nav a,
+    .lite-top-mail {
+      color: #8c8c83;
+      font-family: "PortfolioPoppins", "Segoe UI", system-ui, sans-serif;
+      font-size: 9px;
+      letter-spacing: 1.8px;
+      text-decoration: none;
+      text-transform: uppercase;
+    }
+
+    .lite-nav a:hover,
+    .lite-top-mail:hover {
+      color: #c8ff3d;
+    }
+
+    .lite-top-mail {
+      padding: 8px 12px;
+      border: 1px solid #2c2c28;
+      white-space: nowrap;
+      box-sizing: border-box;
+      max-width: 100%;
+    }
+
+    .lite-note {
+      margin-top: 24px;
+      padding: 13px 16px;
+      border: 1px solid #2c2c28;
+      border-left: 2px solid #c8ff3d;
+      background: rgba(200, 255, 61, 0.035);
+      color: #a9a99f;
+      font-size: 12px;
+      line-height: 1.65;
+    }
+
+    .lite-note strong {
+      color: #ededd3;
+      font-weight: 400;
+    }
+
+    .lite-note code {
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 11px;
+      color: #ededd3;
+    }
+
+    .lite-note a {
+      color: #c8ff3d;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(200, 255, 61, 0.4);
+    }
+
+    .lite-hero {
+      padding: 58px 0 46px;
+      border-bottom: 1px solid #1d1d1a;
+    }
+
+    .lite-kicker {
+      margin-bottom: 22px;
+      color: #8c8c83;
+      font-family: "PortfolioPoppins", "Segoe UI", system-ui, sans-serif;
+      font-size: 9px;
+      letter-spacing: 2.4px;
+      text-transform: uppercase;
+    }
+
+    .lite-kicker span {
+      color: #c8ff3d;
+    }
+
+    .lite-hero h1 {
+      max-width: 1060px;
+      margin: 0;
+      font-size: 44px;
+      font-size: clamp(34px, 5.3vw, 72px);
+      font-weight: 700;
+      letter-spacing: -0.045em;
+      line-height: 1.02;
+    }
+
+    .lite-hero h1 em {
+      color: #c8ff3d;
+      font-style: normal;
+    }
+
+    .lite-sub {
+      margin: 20px 0 0;
+      color: #8c8c83;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .lite-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 28px;
+    }
+
+    .lite-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      max-width: 100%;
+      box-sizing: border-box;
+      padding: 11px 15px;
+      border: 1px solid #2c2c28;
+      color: #ededd3;
+      font-family: "PortfolioPoppins", "Segoe UI", system-ui, sans-serif;
+      font-size: 9px;
+      letter-spacing: 1.5px;
+      text-decoration: none;
+      text-align: center;
+      text-transform: uppercase;
+      transition: border-color 160ms ease, color 160ms ease, background 160ms ease;
+    }
+
+    .lite-btn:hover {
+      border-color: #c8ff3d;
+      color: #c8ff3d;
+    }
+
+    .lite-btn.primary {
+      border-color: #ededd3;
+      background: #ededd3;
+      color: #050505;
+    }
+
+    .lite-btn.primary:hover {
+      border-color: #c8ff3d;
+      background: #c8ff3d;
+      color: #050505;
+    }
+
+    .lite-stack {
+      margin-top: 30px;
+      color: #4c4c47;
+      font-family: "PortfolioPoppins", "Segoe UI", system-ui, sans-serif;
+      font-size: 9px;
+      letter-spacing: 2.4px;
+      text-transform: uppercase;
+    }
+
+    .lite-section {
+      padding: 44px 0;
+      border-bottom: 1px solid #1d1d1a;
+    }
+
+    .lite-section:last-of-type {
+      border-bottom: 0;
+    }
+
+    .lite-label {
+      color: #8c8c83;
+      font-family: "PortfolioPoppins", "Segoe UI", system-ui, sans-serif;
+      font-size: 9px;
+      letter-spacing: 2.4px;
+      text-transform: uppercase;
+    }
+
+    .lite-section h2 {
+      max-width: 760px;
+      margin: 12px 0 0;
+      font-size: 32px;
+      font-size: clamp(26px, 3.2vw, 42px);
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      line-height: 1.05;
+    }
+
+    .lite-body {
+      max-width: 760px;
+      margin: 18px 0 0;
+      color: #8c8c83;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    .lite-list {
+      margin: 22px 0 0;
+      padding: 0;
+      list-style: none;
+      max-width: 820px;
+    }
+
+    .lite-list li {
+      position: relative;
+      margin: 11px 0;
+      padding-left: 18px;
+      color: #b6b6ab;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .lite-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 9px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #c8ff3d;
+      opacity: 0.75;
+    }
+
+    .lite-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-rows: 1fr;
+      gap: 16px;
+      margin-top: 26px;
+      align-items: stretch;
+    }
+
+    .lite-card {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      padding: 22px;
+      border: 1px solid #242420;
+      background: rgba(8, 8, 7, 0.72);
+    }
+
+    .lite-card-head {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px 14px;
+      color: #6b6b63;
+      font-family: "PortfolioPoppins", "Segoe UI", system-ui, sans-serif;
+      font-size: 8px;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+    }
+
+    .lite-card h3 {
+      margin: 12px 0 0;
+      font-size: 25px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+
+    .lite-tagline {
+      margin: 8px 0 0;
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.45;
+    }
+
+    .lite-card p {
+      margin: 14px 0 0;
+      color: #8c8c83;
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .lite-card .lite-desc {
+      flex: 1;
+    }
+
+    .lite-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 18px;
+    }
+
+    .lite-tags span {
+      padding: 4px 7px;
+      border: 1px solid #2c2c28;
+      color: #a9a99f;
+      font-family: "PortfolioPoppins", "Segoe UI", system-ui, sans-serif;
+      font-size: 8px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+
+    .lite-card .lite-actions {
+      margin-top: 18px;
+    }
+
+    .lite-details {
+      margin-top: 16px;
+      color: #8c8c83;
+      font-size: 12px;
+    }
+
+    .lite-details summary {
+      cursor: pointer;
+      color: #a9a99f;
+      font-family: "PortfolioPoppins", "Segoe UI", system-ui, sans-serif;
+      font-size: 8px;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+    }
+
+    .lite-details ul {
+      margin: 10px 0 0;
+      padding-left: 16px;
+      line-height: 1.6;
+    }
+
+    .lite-exp {
+      display: grid;
+      gap: 1px;
+      margin-top: 26px;
+      border: 1px solid #242420;
+      background: #242420;
+    }
+
+    .lite-exp article {
+      padding: 20px 22px;
+      background: #080807;
+    }
+
+    .lite-exp h3 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 600;
+    }
+
+    .lite-exp .company {
+      margin: 5px 0 0;
+      color: #c8ff3d;
+      font-size: 12px;
+    }
+
+    .lite-exp .period {
+      margin: 4px 0 0;
+      color: #6b6b63;
+      font-family: "PortfolioPoppins", "Segoe UI", system-ui, sans-serif;
+      font-size: 8px;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+    }
+
+    .lite-exp ul {
+      margin: 12px 0 0;
+      padding-left: 17px;
+      color: #8c8c83;
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .lite-skills {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: 14px;
+      margin-top: 26px;
+    }
+
+    .lite-skills article {
+      min-width: 0;
+      padding: 18px;
+      border: 1px solid #242420;
+      background: rgba(8, 8, 7, 0.72);
+    }
+
+    .lite-skills h3 {
+      margin: 0;
+      color: #ededd3;
+      font-family: "PortfolioPoppins", "Segoe UI", system-ui, sans-serif;
+      font-size: 9px;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+    }
+
+    .lite-skills ul {
+      margin: 12px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .lite-skills li {
+      margin: 7px 0;
+      color: #8c8c83;
+      font-size: 12px;
+    }
+
+    .lite-quote {
+      max-width: 760px;
+      margin: 18px 0 0;
+      color: #b6b6ab;
+      font-size: 16px;
+      line-height: 1.7;
+    }
+
+    .lite-aside {
+      max-width: 760px;
+      margin: 16px 0 0;
+      padding-left: 16px;
+      border-left: 1px solid #2c2c28;
+      color: #8c8c83;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .lite-contact-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 24px;
+    }
+
+    .lite-footer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 24px;
+      justify-content: space-between;
+      padding-top: 26px;
+      color: #4c4c47;
+      font-family: "PortfolioPoppins", "Segoe UI", system-ui, sans-serif;
+      font-size: 8px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .lite-footer a {
+      color: #6b6b63;
+      text-decoration: none;
+    }
+
+    .lite-footer a:hover {
+      color: #c8ff3d;
+    }
+
     .boot-inner {
       position: relative;
       z-index: 1;
-      width: min(920px, calc(100vw - 64px));
-      padding: 24px 0;
+      width: calc(100% - 40px);
+      width: min(1040px, calc(100% - 40px));
+      padding: 32px 0;
+      overflow-wrap: anywhere;
     }
 
     .boot-kicker {
       display: flex;
       align-items: center;
       gap: 10px;
-      margin-bottom: 22px;
-      color: #7b7b82;
-      font-family: "Poppins", "Segoe UI", system-ui, sans-serif;
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 1.8px;
+      margin-bottom: 26px;
+      color: #8c8c83;
+      font-family: "PortfolioPoppins", "Segoe UI", system-ui, sans-serif;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 2.4px;
       text-transform: uppercase;
     }
 
     .boot-dot {
-      width: 6px;
-      height: 6px;
+      width: 5px;
+      height: 5px;
       border-radius: 50%;
-      background: #00e5ff;
-      box-shadow: 0 0 14px rgba(0, 229, 255, 0.85);
+      background: #c8ff3d;
+      box-shadow: 0 0 14px rgba(200, 255, 61, 0.8);
     }
 
     .boot-inner h1 {
       margin: 0;
-      font-size: clamp(42px, 7vw, 78px);
+      font-size: 64px;
+      font-size: clamp(46px, 8vw, 92px);
       font-weight: 700;
-      letter-spacing: -2.5px;
-      line-height: 1.02;
+      letter-spacing: -0.045em;
+      line-height: 0.96;
     }
 
     .boot-inner h1 span {
-      color: #00e5ff;
+      color: #c8ff3d;
     }
 
     .boot-inner p {
       max-width: 620px;
-      margin: 20px 0 0;
-      color: #8a8a92;
-      font-size: clamp(14px, 1.5vw, 18px);
+      margin: 22px 0 0;
+      color: #8c8c83;
+      font-size: 16px;
+      font-size: clamp(14px, 1.5vw, 17px);
       line-height: 1.65;
     }
 
     .boot-stack {
       margin-top: 30px;
-      color: #5e5e66;
-      font-family: "Poppins", "Segoe UI", system-ui, sans-serif;
-      font-size: 10px;
+      color: #4c4c47;
+      font-family: "PortfolioPoppins", "Segoe UI", system-ui, sans-serif;
+      font-size: 9px;
       font-weight: 500;
       letter-spacing: 2.6px;
-      white-space: nowrap;
+      text-transform: uppercase;
     }
 
     .boot-stack i {
-      padding: 0 7px;
-      color: #34343a;
+      padding: 0 8px;
+      color: #2c2c28;
       font-style: normal;
     }
 
     .boot-progress {
-      width: min(280px, 60vw);
+      width: min(300px, 68vw);
       height: 2px;
       margin-top: 38px;
       overflow: hidden;
-      border-radius: 2px;
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(237, 237, 227, 0.08);
     }
 
     .boot-progress span {
       display: block;
-      width: 38%;
+      width: 36%;
       height: 100%;
-      border-radius: inherit;
-      background: linear-gradient(90deg, transparent, #00e5ff, transparent);
-      animation: boot-slide 1.35s ease-in-out infinite;
+      background: linear-gradient(90deg, transparent, #c8ff3d, transparent);
+      animation: boot-slide 1.2s ease-in-out infinite;
+    }
+
+    .boot-meta {
+      position: absolute;
+      left: 24px;
+      right: 24px;
+      bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      color: #34342f;
+      font-family: "PortfolioPoppins", "Segoe UI", system-ui, sans-serif;
+      font-size: 8px;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
     }
 
     @keyframes boot-slide {
-      0% { transform: translateX(-110%); }
-      100% { transform: translateX(370%); }
+      0% { transform: translateX(-120%); }
+      100% { transform: translateX(380%); }
+    }
+
+    @media (max-width: 840px) {
+      .lite-nav { display: none; }
+      .lite-role { display: none; }
+      .lite-top { gap: 14px; }
+    }
+
+    @media (max-width: 760px) {
+      .lite-grid { grid-template-columns: 1fr; grid-auto-rows: auto; }
     }
 
     @media (max-width: 600px) {
-      .boot-inner {
-        width: calc(100vw - 40px);
-      }
+      .lite-wrap { width: calc(100% - 32px); padding-top: 18px; }
+      .lite-hero { padding: 38px 0 34px; }
+      .lite-section { padding: 32px 0; }
+      .lite-sub { font-size: 14px; }
+      .lite-card { padding: 18px; }
+      .lite-exp article { padding: 16px; }
+      .lite-footer { display: block; }
+      .lite-footer span { display: block; margin-top: 6px; }
+      .boot-kicker { margin-bottom: 18px; }
+      .boot-inner p { margin-top: 16px; }
+      .boot-progress { margin-top: 28px; }
+      .boot-meta { display: none; }
+    }
 
-      .boot-kicker {
-        margin-bottom: 18px;
-      }
+    /* 500% browser zoom lands around 240-320 CSS px on most laptops. */
+    @media (max-width: 420px) {
+      .lite-wrap { width: calc(100% - 24px); }
+      .lite-top { gap: 10px; }
+      .lite-brand { font-size: 20px; }
+      .lite-note { padding: 11px 12px; font-size: 11px; }
+      .lite-hero { padding: 26px 0 26px; }
+      .lite-hero h1 { font-size: clamp(24px, 9vw, 34px); }
+      .lite-section h2 { font-size: clamp(20px, 7.5vw, 26px); }
+      .lite-kicker { letter-spacing: 1.6px; }
+      .lite-actions .lite-btn { flex: 1 1 100%; }
+      .lite-card { padding: 14px; }
+      .lite-exp article { padding: 14px; }
+      .lite-section { padding: 26px 0; }
+      .boot-inner { width: calc(100% - 24px); padding: 20px 0; }
+      .boot-inner h1 { font-size: clamp(24px, 9vw, 40px); }
+      .boot-kicker { font-size: 9px; letter-spacing: 1.4px; }
+      .boot-stack { letter-spacing: 1.6px; }
+    }
 
-      .boot-inner p {
-        margin-top: 16px;
-      }
+    @media (max-width: 300px) {
+      .lite-wrap { width: calc(100% - 16px); }
+      .lite-top-mail { white-space: normal; overflow-wrap: anywhere; }
+      .lite-card { padding: 12px; }
+      .lite-exp article { padding: 12px; }
+      .lite-note { padding: 10px; }
+      .lite-tags span { letter-spacing: 0.4px; }
 
-      .boot-stack {
-        margin-top: 24px;
-        letter-spacing: 1.8px;
-      }
-
-      .boot-progress {
-        margin-top: 30px;
-      }
+      /* At 500% zoom the WebGL platform view sits directly behind the copy.
+         Dim only the canvas so every station stays legible. */
+      flt-platform-view { filter: brightness(0.3) saturate(0.85); }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      #boot-shell {
-        transition: none;
-      }
-
-      .boot-progress span {
-        width: 100%;
-        animation: none;
-      }
+      #boot-shell { transition: none; }
+      .boot-progress span { width: 100%; animation: none; }
+      .lite-btn { transition: none; }
     }
   </style>
+
+  <script>
+    // Retire Flutter's legacy service worker and its caches. A stale cached
+    // build is a common blank-page cause after a redeploy in Safari/Brave, and
+    // this portfolio does not need offline app caching.
+    (function () {
+      if (!('serviceWorker' in navigator)) return;
+      navigator.serviceWorker.getRegistrations().then(function (registrations) {
+        if (!registrations.length) return;
+        for (var i = 0; i < registrations.length; i++) {
+          registrations[i].unregister();
+        }
+        if (window.caches && caches.keys) {
+          caches.keys().then(function (keys) {
+            for (var j = 0; j < keys.length; j++) caches.delete(keys[j]);
+          });
+        }
+      }).catch(function () {});
+    })();
+  </script>
 </head>
 <body>
-  <div id="boot-shell" role="status" aria-label="Loading Sarthak Gupta's portfolio">
+  <div id="boot-shell" role="status" aria-live="polite" aria-label="Loading Sarthak Gupta's portfolio">
     <div class="boot-inner">
-      <div class="boot-kicker"><span class="boot-dot"></span> Portfolio / 2026</div>
+      <div class="boot-kicker"><span class="boot-dot"></span> Acquiring signal / Portfolio 2026</div>
       <h1>Sarthak Gupta<span>.</span></h1>
       <p>Flutter engineer building offline-first products and on-device AI.</p>
-      <div class="boot-stack">FLUTTER <i>·</i> DART <i>·</i> AI <i>·</i> UNITY</div>
+      <div class="boot-stack">Flutter <i>·</i> Dart <i>·</i> AI <i>·</i> Unity</div>
       <div class="boot-progress"><span></span></div>
+    </div>
+    <div class="boot-meta">
+      <span>00 — 05</span>
+      <span>Local assets / no trackers</span>
+    </div>
+  </div>
+
+  <div id="static-fallback" aria-hidden="true">
+    <div class="lite-wrap">
+      <header class="lite-top">
+        <a class="lite-brand" href="#top">SG<span>.</span></a>
+        <div class="lite-role">Software Engineer · India · Portfolio 2026</div>
+        <nav class="lite-nav" aria-label="Sections">
+          <a href="#about">Profile</a>
+          <a href="#builds">Builds</a>
+          <a href="#arsenal">Arsenal</a>
+          <a href="#transmit">Transmit</a>
+        </nav>
+        <a class="lite-top-mail" href="mailto:sarthakgupta2912@gmail.com">Email</a>
+      </header>
+
+      <div class="lite-note" id="lite-note">
+        <strong>Lightweight edition.</strong> Every section and link is here, without the 3D scene.
+        <a href="?force=1">Open the interactive version</a>.
+      </div>
+
+      <main id="top">
+        <section class="lite-hero">
+          <div class="lite-kicker"><span>00 — Signal</span> / Portfolio 2026</div>
+          <h1>I build offline-first products, <em>on-device AI</em> and immersive experiences across mobile, desktop and game engines.</h1>
+          <p class="lite-sub">Software Engineer · India</p>
+          <div class="lite-actions">
+            <a class="lite-btn primary" href="mailto:sarthakgupta2912@gmail.com">Email</a>
+            <a class="lite-btn" href="https://github.com/SarthakGupta2912">GitHub</a>
+            <a class="lite-btn" href="https://www.linkedin.com/in/sarthakgupta2912/">LinkedIn</a>
+          </div>
+          <div class="lite-stack">Flutter · Dart · AI · Unity</div>
+        </section>
+
+        <section class="lite-section" id="about">
+          <div class="lite-label">01 — Profile</div>
+          <h2>Offline-first by default.</h2>
+          <p class="lite-body">I'm a Flutter developer based in India. I enjoy building products that work offline, feel instant, and use AI where it actually helps.</p>
+          <ul class="lite-list">
+            <li>I build production apps for Android, iOS and Windows.</li>
+            <li>I'm exploring on-device LLMs, RAG, MCP and computer vision.</li>
+            <li>I've shipped PathKosh to Google Play and built Fridge Roulette, a 100% on-device AI cooking game.</li>
+          </ul>
+          <p class="lite-body" style="margin-top:20px"><strong style="color:#ededd3;font-weight:400">LIMS is now on Google Play.</strong> Offline-first billing and local shop ordering for Android and Windows. <a href="https://play.google.com/store/apps/details?id=com.Sarthak.lims" style="color:#c8ff3d;text-decoration:none;border-bottom:1px solid rgba(200,255,61,.4)">View on Google Play</a>.</p>
+        </section>
+
+        <section class="lite-section" id="experience">
+          <div class="lite-label">Experience</div>
+          <h2>Where I've built.</h2>
+          <div class="lite-exp">
+            <article>
+              <h3>Software Developer</h3>
+              <p class="company">BigVision Software Services</p>
+              <p class="period">Feb 2024 – Present</p>
+              <ul>
+                <li>Led Flutter front-end dev, accelerating feature rollouts by 25%.</li>
+                <li>Integrated OpenAI ChatGPT APIs, driving 15% increase in engagement.</li>
+                <li>Optimized API latency by 30% and implemented robust Stripe payment flows.</li>
+                <li>Slashed crash incidents by 90% via lazy loading and intelligent caching.</li>
+              </ul>
+            </article>
+            <article>
+              <h3>Game Developer Intern</h3>
+              <p class="company">Immersivevision Technology</p>
+              <p class="period">Feb 2022 – Jul 2022</p>
+              <ul>
+                <li>Developed immersive virtual environments and mechanics in Unity.</li>
+                <li>Integrated Cinemachine for dynamic camera control and cutscenes.</li>
+                <li>Implemented Object Pooling, minimizing runtime allocations and GC overhead.</li>
+              </ul>
+            </article>
+            <article>
+              <h3>Game Developer Intern</h3>
+              <p class="company">K12 Techno Services</p>
+              <p class="period">Aug 2021 – Oct 2021</p>
+              <ul>
+                <li>Coded game logic for educational games using Unity and C#.</li>
+                <li>Collaborated closely with design teams to ensure engaging UX.</li>
+              </ul>
+            </article>
+          </div>
+        </section>
+
+        <section class="lite-section" id="builds">
+          <div class="lite-label">02 — Builds</div>
+          <h2>Selected builds.</h2>
+          <p class="lite-body">Store releases, offline-first tools and open-source experiments. Every card links to the real build or source.</p>
+          <div class="lite-grid">
+            <article class="lite-card">
+              <div class="lite-card-head"><span>01 —</span><span>Android · Offline</span></div>
+              <h3>Fridge Roulette</h3>
+              <p class="lite-tagline" style="color:#4ADE80">On-device AI cooking game for kids</p>
+              <p class="lite-desc">Snap one photo of your fridge and Fridge Roulette turns it into a cooking challenge. Two YOLO models and ML Kit label reading find the food, then a Qwen2.5 0.5B model writes a kid-safe recipe word by word — entirely on the phone, with no account, ads, or analytics.</p>
+              <div class="lite-tags"><span>Flutter</span><span>On-Device LLM</span><span>YOLO</span><span>ML Kit OCR</span></div>
+              <details class="lite-details">
+                <summary>Build notes</summary>
+                <ul>
+                  <li>100% on-device inference — photos never leave the phone</li>
+                  <li>Qwen2.5 0.5B streamed token-by-token via MediaPipe</li>
+                  <li>COCO + FoodSeg103 detectors and a 96-food catalog</li>
+                </ul>
+              </details>
+              <div class="lite-actions">
+                <a class="lite-btn" href="https://github.com/SarthakGupta2912/Fridge-Roulette">View source</a>
+              </div>
+            </article>
+
+            <article class="lite-card">
+              <div class="lite-card-head"><span>02 —</span><span>Google Play · Windows</span></div>
+              <h3>LIMS</h3>
+              <p class="lite-tagline" style="color:#00E5FF">Offline-first billing &amp; local shop ordering</p>
+              <p class="lite-desc">LIMS gives small shops a complete billing and order desk without a cloud backend. It runs on Android and Windows, keeps products, invoices, and orders in local SQLite, and lets customers join a shop hotspot by QR to browse the menu, place orders, and track pickup over the local network.</p>
+              <div class="lite-tags"><span>Flutter</span><span>SQLite</span><span>Windows</span><span>Wi-Fi Direct</span><span>Google Play</span></div>
+              <details class="lite-details">
+                <summary>Build notes</summary>
+                <ul>
+                  <li>SQLite is the source of truth, with delta sync between devices</li>
+                  <li>QR-paired hotspot ordering over local Wi-Fi discovery</li>
+                  <li>PDF invoices, templates, and role-based local profiles</li>
+                </ul>
+              </details>
+              <div class="lite-actions">
+                <a class="lite-btn" href="https://play.google.com/store/apps/details?id=com.Sarthak.lims">View on Google Play</a>
+                <a class="lite-btn" href="https://github.com/SarthakGupta2912/LIMS">View source</a>
+              </div>
+            </article>
+
+            <article class="lite-card">
+              <div class="lite-card-head"><span>03 —</span><span>Google Play · Live</span></div>
+              <h3>PathKosh</h3>
+              <p class="lite-tagline" style="color:#E6BE8A">AI skill trees for any learning goal</p>
+              <p class="lite-desc">PathKosh turns a big goal into a clear skill tree. Tell Forge AI what you want to learn, your level and timeline, and it builds a step-by-step roadmap with prerequisites, difficulty, time estimates and XP. Chat for guidance, track progress, and pick up where you left off — in English or Hindi.</p>
+              <div class="lite-tags"><span>Flutter</span><span>OpenRouter AI</span><span>Google Play</span><span>English + Hindi</span></div>
+              <details class="lite-details">
+                <summary>Build notes</summary>
+                <ul>
+                  <li>AI roadmaps and coaching through user-chosen OpenRouter models</li>
+                  <li>Prerequisite-locked steps with difficulty, time and XP</li>
+                  <li>Live on Google Play with saved progress and no data collected</li>
+                </ul>
+              </details>
+              <div class="lite-actions">
+                <a class="lite-btn" href="https://play.google.com/store/apps/details?id=com.Sarthak.pathkosh">View on Google Play</a>
+              </div>
+            </article>
+
+            <article class="lite-card">
+              <div class="lite-card-head"><span>04 —</span><span>Open source</span></div>
+              <h3>More on GitHub</h3>
+              <p class="lite-tagline" style="color:#EDEDE3">The builds that do not fit in a store listing</p>
+              <p class="lite-desc">Algorithm visualizers, Flutter experiments and the builds that do not fit in a store listing.</p>
+              <div class="lite-tags"><span>Flutter</span><span>Unity</span><span>C#</span><span>Dart</span><span>C/C++</span><span>DSA</span></div>
+              <details class="lite-details">
+                <summary>Build notes</summary>
+                <ul>
+                  <li>Unity algorithm visualizers — FCFS, SSTF, SCAN and LOOK, plus C# quiz games</li>
+                  <li>Flutter packages &amp; apps — kinetic_lens_effect, contacts and task apps</li>
+                  <li>DSA &amp; core coding — search, arrays, randomization and OOP in C/C++/Java</li>
+                </ul>
+              </details>
+              <div class="lite-actions">
+                <a class="lite-btn" href="https://github.com/SarthakGupta2912">Explore repositories</a>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="lite-section" id="arsenal">
+          <div class="lite-label">03 — Arsenal</div>
+          <h2>Tools I reach for.</h2>
+          <div class="lite-skills">
+            <article>
+              <h3>Mobile &amp; Desktop</h3>
+              <ul>
+                <li>Flutter &amp; Dart</li>
+                <li>Android · iOS · Windows</li>
+                <li>Offline-First Architecture</li>
+                <li>Stripe &amp; Payment Flows</li>
+              </ul>
+            </article>
+            <article>
+              <h3>AI</h3>
+              <ul>
+                <li>On-Device LLMs (LiteRT)</li>
+                <li>YOLO &amp; MediaPipe</li>
+                <li>ML Kit / OCR Pipelines</li>
+                <li>RAG &amp; MCP Systems</li>
+              </ul>
+            </article>
+            <article>
+              <h3>Game Dev</h3>
+              <ul>
+                <li>Unity Engine</li>
+                <li>C# Scripting</li>
+                <li>Gameplay Mechanics &amp; Physics</li>
+                <li>Object Pooling</li>
+              </ul>
+            </article>
+            <article>
+              <h3>Core Languages</h3>
+              <ul>
+                <li>Java &amp; C/C++</li>
+                <li>Data Structures</li>
+                <li>SQLite &amp; MySQL</li>
+                <li>Problem Solving</li>
+              </ul>
+            </article>
+          </div>
+        </section>
+
+        <section class="lite-section" id="endgame">
+          <div class="lite-label">04 — Endgame</div>
+          <h2>The quiet board.</h2>
+          <p class="lite-quote">Chess is a game of positions, not moves. Read the constraints, choose the smallest move, and let the rest of the board answer.</p>
+          <p class="lite-aside">The same discipline shapes the work: understand the system first, then make the one change everything else depends on.</p>
+        </section>
+
+        <section class="lite-section" id="transmit">
+          <div class="lite-label">05 — Transmit</div>
+          <h2>Let's make something useful.</h2>
+          <p class="lite-body">Have an idea, a project, or a role in mind? Building useful things, one commit at a time.</p>
+          <div class="lite-contact-actions">
+            <a class="lite-btn primary" href="mailto:sarthakgupta2912@gmail.com">Email me</a>
+            <a class="lite-btn" href="https://github.com/SarthakGupta2912">GitHub</a>
+            <a class="lite-btn" href="https://www.linkedin.com/in/sarthakgupta2912/">LinkedIn</a>
+          </div>
+        </section>
+      </main>
+
+      <footer class="lite-footer">
+        <span>Designed and engineered by Sarthak Gupta</span>
+        <span><a href="#top">Back to top</a> · <a href="?force=1">Interactive version</a></span>
+      </footer>
     </div>
   </div>
 
   <noscript>
-    <div style="position:fixed;inset:0;display:grid;place-items:center;padding:24px;background:#050505;color:#fff;font-family:system-ui,sans-serif;text-align:center;">
-      <div>
-        <h1 style="margin:0 0 12px;">Sarthak Gupta</h1>
-        <p style="color:#8a8a92;">This portfolio needs JavaScript. Please enable it to view the interactive version.</p>
-      </div>
-    </div>
+    <style>
+      #boot-shell { display: none !important; }
+      #static-fallback { display: block !important; }
+    </style>
   </noscript>
 
+  <script src="gles_bindings.js"></script>
   <script>
     (function () {
       var shell = document.getElementById('boot-shell');
-      if (!shell) return;
+      var fallback = document.getElementById('static-fallback');
+      var note = document.getElementById('lite-note');
+      var booted = false;
+      var started = false;
+      var liteReason = null;
+      var isBrave = false;
 
-      var hidden = false;
-      function hideShell() {
-        if (hidden) return;
-        hidden = true;
-        shell.classList.add('is-hidden');
-        window.setTimeout(function () {
-          if (shell.parentNode) shell.parentNode.removeChild(shell);
-        }, 420);
+      function noteHtml(why) {
+        var intro;
+        if (why === 'webgl') {
+          if (isBrave) {
+            intro = '<strong>Lightweight edition.</strong> Brave is not using its GPU right now: WebGL is disabled because the graphics process has crashed, so the 3D scene cannot run. This is a Brave/GPU issue, not the site. Open <code>brave://gpu</code>, fully quit and reopen Brave, reset <code>brave://flags</code>, and update Brave and your graphics driver. Once WebGL is healthy, ';
+          } else {
+            intro = '<strong>Lightweight edition.</strong> Your browser has WebGL turned off or blocked, so the 3D scene cannot run. ' +
+              'To see the interactive version, enable hardware acceleration in the browser settings, allow WebGL for this site, then ';
+          }
+        } else if (why === 'software') {
+          intro = '<strong>Lightweight edition.</strong> This browser is drawing WebGL in software, which makes the 3D scene very slow. ' +
+            'Turn on hardware acceleration for the full experience, then ';
+        } else if (why === 'gpu') {
+          intro = '<strong>Lightweight edition.</strong> The browser lost its GPU connection while the 3D scene was running, so the smooth static version took over. Restart the browser, then ';
+        } else if (why === 'slow') {
+          intro = '<strong>Lightweight edition.</strong> The 3D scene did not hold a usable frame rate on this device, so this faster version took over. You can ';
+        } else if (why === 'boot') {
+          intro = '<strong>Lightweight edition.</strong> The interactive version did not finish starting, so here is the complete static version. You can ';
+        } else if (why === 'unsupported') {
+          intro = '<strong>Lightweight edition.</strong> This browser cannot run the interactive Flutter version. Every section and link is still here. You can ';
+        } else {
+          intro = '<strong>Lightweight edition.</strong> Every section and link is here, without the 3D scene. You can ';
+        }
+        return intro + '<a href="?force=1">open the interactive version</a>.';
       }
 
-      window.addEventListener('flutter-first-frame', hideShell, { once: true });
+      function refreshNote() {
+        if (liteReason && note) note.innerHTML = noteHtml(liteReason);
+      }
 
-      // Safety net: if the Flutter event is ever missed, do not leave the
-      // loading shell covering an already-painted app.
-      window.setTimeout(function () {
-        if (document.querySelector('flt-glass-pane')) hideShell();
-      }, 10000);
+      function showLite(why) {
+        if (booted) return;
+        liteReason = why || 'manual';
+        window.__sgLite = true;
+        if (shell) shell.style.display = 'none';
+        if (fallback) {
+          fallback.className = 'is-visible';
+          fallback.setAttribute('aria-hidden', 'false');
+          fallback.scrollTop = 0;
+        }
+        refreshNote();
+      }
+
+      // Only used to word the fallback note. Routing never depends on the
+      // browser brand: hardware WebGL always runs the interactive site.
+      try {
+        if (navigator.brave && typeof navigator.brave.isBrave === 'function') {
+          navigator.brave.isBrave().then(
+            function (value) {
+              isBrave = !!value;
+              refreshNote();
+            },
+            function () {}
+          );
+        }
+      } catch (error) {
+        // Not Brave.
+      }
+      window.__sgShowFallback = showLite;
+
+      // Called by the app if the scene stays slow after every quality step has
+      // already been tried. A reload into the static edition is the difference
+      // between "a bit slower" and an unusable page on software rendering.
+      window.__sgEnterLite = function (why) {
+        if (window.__sgLitePending || window.__sgLite) return;
+        window.__sgLitePending = true;
+        try {
+          var url = new URL(window.location.href);
+          url.searchParams.set('lite', '1');
+          if (why) url.searchParams.set('why', why);
+          window.location.replace(url.toString());
+        } catch (error) {
+          window.__sgLitePending = false;
+          showLite(why);
+        }
+      };
+
+      // Ultimate safety net. Some browsers start Flutter and then paint at a
+      // few frames per second (skewed drivers, remote desktops, strict
+      // shields). The app downgrades its quality tier on its own, but this
+      // watches the page's real animation cadence: if a capable-looking
+      // browser still cannot reach 24 fps after settling, the complete static
+      // edition takes over. Healthy browsers take one sample and stop.
+      function autoLiteAllowed() {
+        if (!params) return false;
+        return (
+          params.get('force') !== '1' &&
+          params.get('debug') !== '1' &&
+          params.get('tier') === null &&
+          params.get('lite') !== '1'
+        );
+      }
+
+      function startPerfWatch() {
+        if (!autoLiteAllowed()) return;
+        var settleStart = 0;
+        var sampleStart = 0;
+        var frames = 0;
+        function tick(ts) {
+          if (window.__sgLite || window.__sgLitePending) return;
+          if (document.hidden) {
+            settleStart = 0;
+            sampleStart = 0;
+            frames = 0;
+            window.requestAnimationFrame(tick);
+            return;
+          }
+          if (!settleStart) settleStart = ts;
+          if (ts - settleStart < 5000) {
+            window.requestAnimationFrame(tick);
+            return;
+          }
+          if (!sampleStart) sampleStart = ts;
+          frames++;
+          var elapsed = ts - sampleStart;
+          if (elapsed >= 3000) {
+            var fps = (frames - 1) / (elapsed / 1000);
+            if (fps < 24) {
+              window.__sgEnterLite('slow');
+              return;
+            }
+            // Healthy: one clean three-second window is enough.
+            return;
+          }
+          window.requestAnimationFrame(tick);
+        }
+        window.requestAnimationFrame(tick);
+      }
+
+      // The idle sample above cannot see lag that only appears while the page
+      // is being scrolled or driven by the keyboard. Measure real frame
+      // intervals only while the visitor is actively interacting, and escape
+      // to the static edition if scrolling stays below 24 fps. This catches
+      // slow CanvasKit compositing and slow software GL that still idles at
+      // 60 fps.
+      function startJankWatch() {
+        if (!autoLiteAllowed()) return;
+        var bootedAt = nowMs();
+        var lastTs = 0;
+        var activeUntil = 0;
+        var activeMs = 0;
+        var activeFrames = 0;
+        var running = false;
+
+        function markActive() {
+          if (window.__sgLite || window.__sgLitePending) return;
+          activeUntil = nowMs() + 320;
+          if (!running) {
+            running = true;
+            lastTs = 0;
+            window.requestAnimationFrame(tick);
+          }
+        }
+
+        function tick(ts) {
+          if (window.__sgLite || window.__sgLitePending) {
+            running = false;
+            return;
+          }
+          var now = nowMs();
+          if (now - bootedAt > 5000 && now < activeUntil && !document.hidden) {
+            if (lastTs) {
+              var delta = ts - lastTs;
+              if (delta > 0 && delta < 250) {
+                activeMs += delta;
+                activeFrames += 1;
+              }
+            }
+            lastTs = ts;
+            if (activeMs >= 1500) {
+              var fps = activeFrames / (activeMs / 1000);
+              if (fps < 24) {
+                window.__sgEnterLite('slow');
+                running = false;
+                return;
+              }
+              activeMs = 0;
+              activeFrames = 0;
+            }
+          } else {
+            lastTs = 0;
+          }
+          if (now < activeUntil) {
+            window.requestAnimationFrame(tick);
+          } else {
+            running = false;
+            activeMs = 0;
+            activeFrames = 0;
+          }
+        }
+
+        window.addEventListener('wheel', markActive, { passive: true, capture: true });
+        window.addEventListener('touchmove', markActive, { passive: true, capture: true });
+        window.addEventListener('keydown', markActive, { passive: true, capture: true });
+      }
+
+      function nowMs() {
+        return window.performance && performance.now
+          ? performance.now()
+          : Date.now();
+      }
+
+      function probeGL() {
+        var out = { webgl2: false, webgl1: false, software: false, renderer: '' };
+        try {
+          var canvas = document.createElement('canvas');
+          canvas.__sgProbe = true;
+          var gl = canvas.getContext('webgl2');
+          out.webgl2 = !!gl;
+          if (!gl) {
+            var canvas1 = document.createElement('canvas');
+            canvas1.__sgProbe = true;
+            gl = canvas1.getContext('webgl');
+            out.webgl1 = !!gl;
+          }
+          if (gl) {
+            var ext = gl.getExtension('WEBGL_debug_renderer_info');
+            var renderer = ext
+              ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)
+              : gl.getParameter(gl.RENDERER);
+            out.renderer = String(renderer || '');
+            out.software = /swiftshader|software|basic render|llvmpipe|softpipe|mesa offscreen/i.test(out.renderer);
+            // Do not keep a throwaway GL context alive while Flutter and
+            // flutter_angle create their own contexts.
+            var loseContext = gl.getExtension('WEBGL_lose_context');
+            if (loseContext) loseContext.loseContext();
+          }
+        } catch (error) {
+          // Treat a throwing getContext as unavailable.
+        }
+        return out;
+      }
+
+      function boot() {
+        if (started || booted) return;
+        started = true;
+        if (fallback) {
+          fallback.className = '';
+          fallback.setAttribute('aria-hidden', 'true');
+        }
+        if (shell) shell.style.display = '';
+        var script = document.createElement('script');
+        script.src = 'flutter_bootstrap.js';
+        script.async = true;
+        document.body.appendChild(script);
+
+        // Never leave a blank page or an endless boot screen.
+        window.setTimeout(function () {
+          if (!booted && !document.querySelector('flt-glass-pane')) {
+            showLite('boot');
+          }
+        }, 12000);
+      }
+
+      window.addEventListener('flutter-first-frame', function () {
+        booted = true;
+        if (shell) {
+          shell.classList.add('is-hidden');
+          window.setTimeout(function () {
+            if (shell.parentNode) shell.parentNode.removeChild(shell);
+          }, 380);
+        }
+        if (fallback) {
+          fallback.className = '';
+          fallback.setAttribute('aria-hidden', 'true');
+        }
+        startPerfWatch();
+        startJankWatch();
+        // A GPU reset or driver crash kills every WebGL context at once.
+        // Flutter would then repaint in software and scrolling becomes
+        // unusable, so hand over to the static edition immediately.
+        window.addEventListener(
+          'webglcontextlost',
+          function (event) {
+            // The WebGL probe intentionally destroys its own throwaway
+            // context; that loss says nothing about the running app.
+            if (event && event.target && event.target.__sgProbe) return;
+            window.__sgEnterLite('gpu');
+          },
+          { capture: true }
+        );
+      }, { once: true });
+
+      window.addEventListener('error', function (event) {
+        if (!started || booted || !event) return;
+        if (event.target && event.target !== window) return;
+        showLite('boot');
+      });
+      window.addEventListener('unhandledrejection', function () {
+        if (started && !booted) showLite('boot');
+      });
+
+      var params;
+      try {
+        params = new URLSearchParams(window.location.search);
+      } catch (error) {
+        params = null;
+      }
+      var why = params ? params.get('why') : null;
+
+      if (params && params.get('lite') === '1') {
+        showLite(why || 'manual');
+        return;
+      }
+
+      var supported = window.WebAssembly && window.Promise && window.fetch && !document.documentMode;
+      if (!supported) {
+        showLite('unsupported');
+        return;
+      }
+
+      var attempt = 0;
+
+      function decide() {
+        var state = probeGL();
+        window.__sgWebgl2 = state.webgl2;
+        window.__sgSoftwareGL = state.software;
+        var hasWebGL = state.webgl2 || state.webgl1;
+
+        if (!hasWebGL && attempt < 3) {
+          attempt += 1;
+          window.setTimeout(function () {
+            decide();
+          }, 180);
+          return;
+        }
+
+        // No query parameter can conjure a GPU. Force is for performance
+        // guard tests only; without hardware WebGL the app would fall back to
+        // software CanvasKit, which is the exact stutter this page avoids.
+        if (state.software) {
+          showLite('software');
+          return;
+        }
+        if (!hasWebGL) {
+          // A background tab can refuse a GL context until it is shown. Let the
+          // app boot there; the in-app guard will fall back if it stays slow.
+          if (document.visibilityState === 'hidden') {
+            boot();
+          } else {
+            showLite('webgl');
+          }
+          return;
+        }
+        boot();
+      }
+
+      decide();
     })();
   </script>
-
-  <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

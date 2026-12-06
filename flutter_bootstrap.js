@@ -33,10 +33,18 @@ addEventListener("message", eventListener);
 if (!window._flutter) {
   window._flutter = {};
 }
-_flutter.buildConfig = {"engineRevision":"83675ed27633283e7fc296c8bca22e841224c096","builds":[{"compileTarget":"dart2js","renderer":"canvaskit","mainJsPath":"main.dart.js"},{}]};
+_flutter.buildConfig = {"engineRevision":"83675ed27633283e7fc296c8bca22e841224c096","builds":[{"compileTarget":"dart2js","renderer":"canvaskit","mainJsPath":"main.dart.js"},{}],"useLocalCanvasKit":true};
 
+
+// Boot the app without the legacy Flutter service worker. A service worker can
+// keep serving an older build after a deploy (a common blank-page cause in
+// Safari and Brave), and this site does not need offline app caching.
+//
+// Point CanvasKit at the copy that ships inside build/web instead of
+// www.gstatic.com. The site then has no third-party runtime dependency, so it
+// works behind strict privacy shields, content blockers and offline proxies.
 _flutter.loader.load({
-  serviceWorkerSettings: {
-    serviceWorkerVersion: "3803620114" /* Flutter's service worker is deprecated and will be removed in a future Flutter release. */
-  }
+  config: {
+    canvasKitBaseUrl: "canvaskit/",
+  },
 });
