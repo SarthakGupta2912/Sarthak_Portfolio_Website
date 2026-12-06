@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../content/content.dart';
-import '../core/lite_mode.dart';
 import '../core/palette.dart';
 import '../core/portfolio_controller.dart';
 import '../core/quality.dart';
@@ -108,10 +107,6 @@ class TopBar extends StatelessWidget {
                   ),
                 ),
               const SizedBox(width: 8),
-              if (constraints.maxWidth >= 1180) ...[
-                const LitePill(),
-                const SizedBox(width: 8),
-              ],
               OfflinePill(controller: controller, compact: tight),
             ],
           ),
@@ -174,42 +169,6 @@ class _NavItem extends StatelessWidget {
           ),
         );
       },
-    );
-  }
-}
-
-/// One-click escape to the static edition in `web/index.html`. The automatic
-/// guard handles sustained low frame rates, but this lets a visitor switch
-/// immediately on a browser that feels sluggish.
-class LitePill extends StatelessWidget {
-  const LitePill({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: 'Switch to the static lightweight edition',
-      waitDuration: const Duration(milliseconds: 350),
-      child: Interactive(
-        onTap: () => enterLiteMode('manual'),
-        semanticLabel: 'Lightweight edition',
-        builder: (context, hovered, focused) => AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-          decoration: BoxDecoration(
-            border: Border.all(
-              color: focused || hovered ? Palette.accent : Palette.line,
-            ),
-          ),
-          child: Text(
-            'LITE',
-            style: Type.label(
-              size: 8,
-              color: focused || hovered ? Palette.accent : Palette.muted,
-              tracking: 1.6,
-            ),
-          ),
-        ),
-      ),
     );
   }
 }
