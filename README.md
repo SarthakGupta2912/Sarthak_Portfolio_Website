@@ -116,9 +116,11 @@ link factual — the page intentionally shows only verifiable information.
   Lite if it stays under ~24 fps.
 - If Brave shows Lite while Chrome runs the 3D site, open `brave://gpu`. When
   WebGL says "Disabled" and "GPU process crash count" is above zero, Brave's
-  graphics process is failing (a browser/driver problem, not the site).
-  Restarting Brave, resetting `brave://flags`, clearing the shader cache or
-  updating Brave and the graphics driver restores the interactive site.
+  graphics process is failing (a browser/driver problem, not the site). The
+  Lite page keeps re-probing WebGL and reopens the 3D edition automatically
+  when it returns (guarded against crash loops); restarting Brave, resetting
+  `brave://flags`, clearing the shader cache or updating Brave and the
+  graphics driver restores it when the GPU process stays down.
 - A lost WebGL context (GPU reset or driver crash) switches to Lite immediately;
   otherwise Flutter would continue repainting in software and scrolling would
   become unusable.

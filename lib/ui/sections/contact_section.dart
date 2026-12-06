@@ -44,8 +44,7 @@ class ContactSection extends StatelessWidget {
                   label: 'Send a signal',
                   icon: '↗',
                   filled: true,
-                  onTap: () =>
-                      openExternal('mailto:${PortfolioContent.profile.email}'),
+                  onTap: () => openEmail(PortfolioContent.profile.email),
                   semanticLabel: 'Email Sarthak Gupta',
                 ),
                 _CopyEmail(
@@ -194,6 +193,15 @@ class _ChannelRowState extends State<_ChannelRow> {
   bool _hovered = false;
   bool _focused = false;
 
+  void _open() {
+    final url = widget.url;
+    if (url.startsWith('mailto:')) {
+      openEmail(url.substring('mailto:'.length));
+    } else {
+      openExternal(url);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final active = _hovered || _focused;
@@ -211,7 +219,7 @@ class _ChannelRowState extends State<_ChannelRow> {
         actions: {
           ActivateIntent: CallbackAction<ActivateIntent>(
             onInvoke: (_) {
-              openExternal(widget.url);
+              _open();
               return null;
             },
           ),
@@ -222,7 +230,7 @@ class _ChannelRowState extends State<_ChannelRow> {
           onExit: (_) => setState(() => _hovered = false),
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onTap: () => openExternal(widget.url),
+            onTap: _open,
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 15),
               decoration: BoxDecoration(

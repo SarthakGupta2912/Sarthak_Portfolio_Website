@@ -42,8 +42,6 @@ class AboutSection extends StatelessWidget {
             ),
             const SizedBox(height: 34),
             const _NotesList(),
-            const SizedBox(height: 28),
-            const _ShippedBuild(),
           ],
         );
 
@@ -108,10 +106,7 @@ class _NotesList extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(
-                    PortfolioContent.about.notes[i],
-                    style: Type.body(size: 13, height: 1.55),
-                  ),
+                  child: _NoteText(note: PortfolioContent.about.notes[i]),
                 ),
               ],
             ),
@@ -121,68 +116,41 @@ class _NotesList extends StatelessWidget {
   }
 }
 
-class _ShippedBuild extends StatelessWidget {
-  const _ShippedBuild();
+class _NoteText extends StatelessWidget {
+  const _NoteText({required this.note});
+
+  final AboutNote note;
 
   @override
   Widget build(BuildContext context) {
-    final project = PortfolioContent.projects.firstWhere(
-      (entry) => entry.title == 'LIMS',
-    );
-    final play = project.links.firstWhere(
-      (link) => link.url.contains('play.google.com'),
-    );
-    final source = project.links.firstWhere(
-      (link) => link.url.contains('github.com'),
-    );
-
-    return Container(
-      padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
-      decoration: BoxDecoration(
-        color: Palette.surface.withValues(alpha: 0.94),
-        border: Border.all(color: Palette.line),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    final style = Type.body(size: 13, height: 1.55);
+    final linkLabel = note.linkLabel;
+    final linkUrl = note.linkUrl;
+    if (linkLabel == null || linkUrl == null) {
+      return Text(note.text, style: style);
+    }
+    return Text.rich(
+      TextSpan(
+        style: style,
         children: [
-          Row(
-            children: [
-              Container(width: 5, height: 5, color: project.accent),
-              const SizedBox(width: 8),
-              Flexible(
+          TextSpan(text: note.text),
+          WidgetSpan(
+            alignment: PlaceholderAlignment.baseline,
+            baseline: TextBaseline.alphabetic,
+            child: MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: GestureDetector(
+                onTap: () => openExternal(linkUrl),
                 child: Text(
-                  'SHIPPED · GOOGLE PLAY',
-                  style: Type.label(
-                    size: 7.5,
-                    color: project.accent,
-                    tracking: 1.4,
+                  linkLabel,
+                  style: style.copyWith(
+                    color: Palette.ink,
+                    decoration: TextDecoration.underline,
+                    decorationColor: Palette.faint,
                   ),
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Text(project.title, style: Type.display(size: 24, tracking: -0.025)),
-          const SizedBox(height: 6),
-          Text(project.tagline, style: Type.body(size: 12.5, height: 1.55)),
-          const SizedBox(height: 14),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              GhostButton(
-                label: play.label,
-                icon: '↗',
-                onTap: () => openExternal(play.url),
-                semanticLabel: '${play.label} — ${project.title}',
-              ),
-              GhostButton(
-                label: source.label,
-                icon: '↗',
-                onTap: () => openExternal(source.url),
-                semanticLabel: '${source.label} — ${project.title}',
-              ),
-            ],
+            ),
           ),
         ],
       ),

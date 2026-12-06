@@ -37,6 +37,14 @@ class Profile {
   String get firstName => name.split(' ').first;
 }
 
+class AboutNote {
+  const AboutNote(this.text, {this.linkLabel, this.linkUrl});
+
+  final String text;
+  final String? linkLabel;
+  final String? linkUrl;
+}
+
 class AboutContent {
   const AboutContent({
     required this.eyebrow,
@@ -48,7 +56,7 @@ class AboutContent {
   final String eyebrow;
   final String title;
   final String body;
-  final List<String> notes;
+  final List<AboutNote> notes;
 }
 
 class ExperienceEntry {
@@ -176,9 +184,16 @@ class PortfolioContent {
     body:
         "I'm a Flutter developer based in India. I enjoy building products that work offline, feel instant, and use AI where it actually helps.",
     notes: [
-      'I build production apps for Android, iOS and Windows.',
-      "I'm exploring on-device LLMs, RAG, MCP and computer vision.",
-      "I've shipped PathKosh and LIMS to Google Play and built Fridge Roulette, a 100% on-device AI cooking game.",
+      AboutNote('I build production apps for Android, iOS and Windows.'),
+      AboutNote("I'm exploring on-device LLMs, RAG, MCP and computer vision."),
+      AboutNote(
+        "I've shipped PathKosh to Google Play and built Fridge Roulette, a 100% on-device AI cooking game.",
+      ),
+      AboutNote(
+        'LIMS is now on Google Play. Offline-first billing and local shop ordering for Android and Windows. ',
+        linkLabel: 'View on Google Play',
+        linkUrl: 'https://play.google.com/store/apps/details?id=com.Sarthak.lims',
+      ),
     ],
   );
 
