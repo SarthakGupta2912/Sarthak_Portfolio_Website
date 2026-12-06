@@ -74263,7 +74263,7 @@ m.push(A.bw(r,r,B.m,B.q.bg(0.55),r,r,r,1,r,r,r,r,r))
 m.push(B.d6)
 for(s=0;s<3;++s)m.push(new A.NR(B.Fd[s],r))
 m.push(B.d5)
-m.push(A.kF(A.b([new A.Mk("India \xb7 Remote",r)],n),B.bH,8,8))
+m.push(A.kF(A.b([new A.Mk("India",r)],n),B.bH,8,8))
 return A.cd(m,B.A,B.u)}}
 A.NR.prototype={
 K(a){var s,r,q,p,o=null,n=A.br(a,B.be,t.w).w.a.a<240,m=this.c,l=A.af(m.a,o,o,A.fW(B.x,1.3,n?14:16,B.f3),o),k=A.c6(B.X,8,1.1),j=n?B.bz:B.bc,i=A.af(m.c.toUpperCase(),o,o,k,j)
@@ -74390,7 +74390,7 @@ A.MI.prototype={
 K(a){var s,r,q=null,p=[new A.pW("Email","mailto:sarthakgupta2912@gmail.com","sarthakgupta2912@gmail.com"),new A.pW("LinkedIn","https://www.linkedin.com/in/sarthakgupta2912/","in/sarthakgupta2912"),new A.pW("GitHub","https://github.com/SarthakGupta2912","SarthakGupta2912"),new A.pW("Portfolio","https://sarthakgupta2912.github.io/Sarthak_Portfolio_Website/","live site")],o=t.p,n=A.b([A.bO(A.b([A.af("CHANNELS",q,q,A.cB(B.x,8.5,2.2),q),B.c5,A.af("04",q,q,A.c6(B.D,8,1.4),q)],o),B.H,B.z,B.u),B.wR,A.bw(q,q,B.m,B.q.bg(0.55),q,q,q,1,q,q,q,q,q)],o)
 for(s=0;s<4;++s){r=p[s]
 n.push(new A.B_(r.a,r.c,r.b,q))}n.push(B.d5)
-n.push(A.bO(A.b([A.bw(q,q,B.m,q,q,B.ks,q,5,q,q,q,q,5),B.fN,A.ds(A.af("India \xb7 Remote".toUpperCase(),q,q,A.cB(B.X,7.5,1.4),q),1)],o),B.H,B.z,B.u))
+n.push(A.bO(A.b([A.bw(q,q,B.m,q,q,B.ks,q,5,q,q,q,q,5),B.fN,A.ds(A.af("India".toUpperCase(),q,q,A.cB(B.X,7.5,1.4),q),1)],o),B.H,B.z,B.u))
 return A.cd(n,B.A,B.u)}}
 A.B_.prototype={
 ap(){return new A.B0()}}
