@@ -48,7 +48,7 @@ class HeroSection extends StatelessWidget {
                       const Spacer(),
                       if (width >= 360)
                         Text(
-                          'PORTFOLIO / 2026',
+                          'PORTFOLIO / ${DateTime.now().year}',
                           style: Type.mono(size: 8, color: Palette.faint),
                         ),
                     ],

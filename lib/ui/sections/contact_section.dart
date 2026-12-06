@@ -371,7 +371,7 @@ class _Footer extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              '${PortfolioContent.contact.footer}  ·  2026',
+              '${PortfolioContent.contact.footer}  ·  ${DateTime.now().year}',
               style: Type.mono(size: 8, color: Palette.faint),
             ),
           ],

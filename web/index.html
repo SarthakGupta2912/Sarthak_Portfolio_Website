@@ -833,7 +833,7 @@
 <body>
   <div id="boot-shell" role="status" aria-live="polite" aria-label="Loading Sarthak Gupta's portfolio">
     <div class="boot-inner">
-      <div class="boot-kicker"><span class="boot-dot"></span> Acquiring signal / Portfolio 2026</div>
+      <div class="boot-kicker"><span class="boot-dot"></span> Acquiring signal / Portfolio <span data-year>2026</span></div>
       <h1>Sarthak Gupta<span>.</span></h1>
       <p>Flutter engineer building offline-first products and on-device AI.</p>
       <div class="boot-stack">Flutter <i>·</i> Dart <i>·</i> AI <i>·</i> Unity</div>
@@ -849,7 +849,7 @@
     <div class="lite-wrap">
       <header class="lite-top">
         <a class="lite-brand" href="#top">SG<span>.</span></a>
-        <div class="lite-role">Software Engineer · India · Portfolio 2026</div>
+        <div class="lite-role">Software Engineer · India · Portfolio <span data-year>2026</span></div>
         <nav class="lite-nav" aria-label="Sections">
           <a href="#about">Profile</a>
           <a href="#builds">Builds</a>
@@ -866,7 +866,7 @@
 
       <main id="top">
         <section class="lite-hero">
-          <div class="lite-kicker"><span>00 — Signal</span> / Portfolio 2026</div>
+          <div class="lite-kicker"><span>00 — Signal</span> / Portfolio <span data-year>2026</span></div>
           <h1>I build offline-first products, <em>on-device AI</em> and immersive experiences across mobile, desktop and game engines.</h1>
           <p class="lite-sub">Software Engineer · India</p>
           <div class="lite-actions">
@@ -1445,6 +1445,14 @@
       }
 
       decide();
+    })();
+  </script>
+  <script>
+    // Keep the portfolio year current without rebuilding the site.
+    (function () {
+      var year = String(new Date().getFullYear());
+      var nodes = document.querySelectorAll('[data-year]');
+      for (var i = 0; i < nodes.length; i++) nodes[i].textContent = year;
     })();
   </script>
 </body>
