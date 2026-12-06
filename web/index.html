@@ -243,6 +243,12 @@
       font-weight: 400;
     }
 
+    .lite-note code {
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 11px;
+      color: #ededd3;
+    }
+
     .lite-note a {
       color: #c8ff3d;
       text-decoration: none;
@@ -1038,15 +1044,23 @@
       var note = document.getElementById('lite-note');
       var booted = false;
       var started = false;
+      var liteReason = null;
+      var isBrave = false;
 
       function noteHtml(why) {
         var intro;
         if (why === 'webgl') {
-          intro = '<strong>Lightweight edition.</strong> Your browser has WebGL turned off or blocked, so the 3D scene cannot run. ' +
-            'To see the interactive version, enable hardware acceleration in the browser settings, allow WebGL for this site, then ';
+          if (isBrave) {
+            intro = '<strong>Lightweight edition.</strong> Brave is not using its GPU right now: WebGL is disabled because the graphics process has crashed, so the 3D scene cannot run. This is a Brave/GPU issue, not the site. Open <code>brave://gpu</code>, fully quit and reopen Brave, reset <code>brave://flags</code>, and update Brave and your graphics driver. Once WebGL is healthy, ';
+          } else {
+            intro = '<strong>Lightweight edition.</strong> Your browser has WebGL turned off or blocked, so the 3D scene cannot run. ' +
+              'To see the interactive version, enable hardware acceleration in the browser settings, allow WebGL for this site, then ';
+          }
         } else if (why === 'software') {
           intro = '<strong>Lightweight edition.</strong> This browser is drawing WebGL in software, which makes the 3D scene very slow. ' +
             'Turn on hardware acceleration for the full experience, then ';
+        } else if (why === 'gpu') {
+          intro = '<strong>Lightweight edition.</strong> The browser lost its GPU connection while the 3D scene was running, so the smooth static version took over. Restart the browser, then ';
         } else if (why === 'slow') {
           intro = '<strong>Lightweight edition.</strong> The 3D scene did not hold a usable frame rate on this device, so this faster version took over. You can ';
         } else if (why === 'boot') {
@@ -1059,8 +1073,13 @@
         return intro + '<a href="?force=1">open the interactive version</a>.';
       }
 
+      function refreshNote() {
+        if (liteReason && note) note.innerHTML = noteHtml(liteReason);
+      }
+
       function showLite(why) {
         if (booted) return;
+        liteReason = why || 'manual';
         window.__sgLite = true;
         if (shell) shell.style.display = 'none';
         if (fallback) {
@@ -1068,7 +1087,23 @@
           fallback.setAttribute('aria-hidden', 'false');
           fallback.scrollTop = 0;
         }
-        if (note) note.innerHTML = noteHtml(why);
+        refreshNote();
+      }
+
+      // Only used to word the fallback note. Routing never depends on the
+      // browser brand: hardware WebGL always runs the interactive site.
+      try {
+        if (navigator.brave && typeof navigator.brave.isBrave === 'function') {
+          navigator.brave.isBrave().then(
+            function (value) {
+              isBrave = !!value;
+              refreshNote();
+            },
+            function () {}
+          );
+        }
+      } catch (error) {
+        // Not Brave.
       }
       window.__sgShowFallback = showLite;
 
@@ -1098,6 +1133,7 @@
       function autoLiteAllowed() {
         if (!params) return false;
         return (
+          params.get('force') !== '1' &&
           params.get('debug') !== '1' &&
           params.get('tier') === null &&
           params.get('lite') !== '1'
@@ -1217,10 +1253,12 @@
         var out = { webgl2: false, webgl1: false, software: false, renderer: '' };
         try {
           var canvas = document.createElement('canvas');
+          canvas.__sgProbe = true;
           var gl = canvas.getContext('webgl2');
           out.webgl2 = !!gl;
           if (!gl) {
             var canvas1 = document.createElement('canvas');
+            canvas1.__sgProbe = true;
             gl = canvas1.getContext('webgl');
             out.webgl1 = !!gl;
           }
@@ -1277,6 +1315,19 @@
         }
         startPerfWatch();
         startJankWatch();
+        // A GPU reset or driver crash kills every WebGL context at once.
+        // Flutter would then repaint in software and scrolling becomes
+        // unusable, so hand over to the static edition immediately.
+        window.addEventListener(
+          'webglcontextlost',
+          function (event) {
+            // The WebGL probe intentionally destroys its own throwaway
+            // context; that loss says nothing about the running app.
+            if (event && event.target && event.target.__sgProbe) return;
+            window.__sgEnterLite('gpu');
+          },
+          { capture: true }
+        );
       }, { once: true });
 
       window.addEventListener('error', function (event) {
@@ -1307,7 +1358,6 @@
         return;
       }
 
-      var force = !!(params && params.get('force') === '1');
       var attempt = 0;
 
       function decide() {
@@ -1324,10 +1374,9 @@
           return;
         }
 
-        if (force) {
-          boot();
-          return;
-        }
+        // No query parameter can conjure a GPU. Force is for performance
+        // guard tests only; without hardware WebGL the app would fall back to
+        // software CanvasKit, which is the exact stutter this page avoids.
         if (state.software) {
           showLite('software');
           return;

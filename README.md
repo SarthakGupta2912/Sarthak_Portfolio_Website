@@ -99,9 +99,9 @@ link factual — the page intentionally shows only verifiable information.
   WebAssembly get the complete static Lite edition instead of a stuttering
   software-rendered app.
 - **`?lite=1`** — open the static edition directly.
-- **`?force=1`** — boot the interactive version even when the WebGL probe says
-  the browser cannot run it well. The frame-rate guards stay active, so a slow
-  interactive session still falls back to Lite.
+- **`?force=1`** — boot the interactive version when hardware WebGL exists,
+  even if the page's slow-frame heuristics want to switch to Lite. It cannot
+  create a GPU: without hardware WebGL the Lite edition is still shown.
 
 ## Browser support
 
@@ -114,6 +114,14 @@ link factual — the page intentionally shows only verifiable information.
   intervals, then switches to Lite if the scene stays under ~35 fps. The page
   also measures animation cadence at idle and during scrolling and switches to
   Lite if it stays under ~24 fps.
+- If Brave shows Lite while Chrome runs the 3D site, open `brave://gpu`. When
+  WebGL says "Disabled" and "GPU process crash count" is above zero, Brave's
+  graphics process is failing (a browser/driver problem, not the site).
+  Restarting Brave, resetting `brave://flags`, clearing the shader cache or
+  updating Brave and the graphics driver restores the interactive site.
+- A lost WebGL context (GPU reset or driver crash) switches to Lite immediately;
+  otherwise Flutter would continue repainting in software and scrolling would
+  become unusable.
 - The app ships its own CanvasKit, fonts and symbols, and deliberately does not
   register Flutter's legacy service worker. That removes the two common causes
   of a blank page in Brave/Safari (blocked third-party assets and a stale cached
