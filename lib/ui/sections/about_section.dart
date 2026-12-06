@@ -197,7 +197,7 @@ class _ExperienceColumn extends StatelessWidget {
           spacing: 8,
           runSpacing: 8,
           children: [
-            _Badge(label: '${PortfolioContent.profile.location} · Remote'),
+            _Badge(label: PortfolioContent.profile.location),
           ],
         ),
       ],

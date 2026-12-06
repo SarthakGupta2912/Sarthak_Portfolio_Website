@@ -159,7 +159,7 @@ class _Channels extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                '${PortfolioContent.profile.location} · Remote'.toUpperCase(),
+                PortfolioContent.profile.location.toUpperCase(),
                 style: Type.label(
                   size: 7.5,
                   color: Palette.muted,
