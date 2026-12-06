@@ -306,7 +306,7 @@ class PortfolioContent {
       title: 'More on GitHub',
       tagline: 'The builds that do not fit in a store listing',
       description:
-          'Algorithm visualizers, Flutter experiments and the builds that do not fit in a store listing.',
+          'Algorithm visualizers, Flutter experiments and the builds that do not fit in a store listing. Unity disk-scheduling demos (FCFS, SSTF, SCAN, LOOK) and C# quiz games sit beside Flutter packages like kinetic_lens_effect, contacts and task apps, with DSA work in C/C++/Java.',
       highlights: [
         'Unity algorithm visualizers — FCFS, SSTF, SCAN and LOOK, plus C# quiz games',
         'Flutter packages & apps — kinetic_lens_effect, contacts and task apps',
