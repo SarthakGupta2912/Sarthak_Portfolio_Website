@@ -20,6 +20,13 @@ void main() {
     expect(data.education, isNotEmpty);
   });
 
+  test('experience years follow the calendar', () {
+    final early = buildResumeData(now: DateTime(2026, 12, 7));
+    final later = buildResumeData(now: DateTime(2030, 1, 1));
+    expect(early.summary, contains('3+ years'));
+    expect(later.summary, contains('6+ years'));
+  });
+
   test('resume is a text PDF of at most two pages', () async {
     final bytes = await buildResumePdf();
     expect(latin1.decode(bytes.sublist(0, 5)), '%PDF-');
