@@ -3,8 +3,28 @@ import 'package:flutter/services.dart';
 
 import '../../content/content.dart';
 import '../../core/palette.dart';
+import '../../resume/resume_download.dart';
+import '../../resume/resume_pdf.dart';
 import '../links.dart';
 import '../section_frame.dart';
+
+/// Generates the resume from the live site content and hands it to the
+/// browser, so every tap produces a current PDF instead of a stale file.
+Future<void> _downloadResume(BuildContext context) async {
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  try {
+    final bytes = await buildResumePdf();
+    downloadPdf(bytes, 'Sarthak_Gupta_Resume.pdf');
+  } catch (_) {
+    messenger?.showSnackBar(
+      const SnackBar(
+        content: Text('Could not generate the resume PDF'),
+        duration: Duration(seconds: 3),
+        backgroundColor: Palette.surface,
+      ),
+    );
+  }
+}
 
 class ContactSection extends StatelessWidget {
   const ContactSection({super.key});
@@ -46,6 +66,12 @@ class ContactSection extends StatelessWidget {
                   filled: true,
                   onTap: () => openEmail(PortfolioContent.profile.email),
                   semanticLabel: 'Email Sarthak Gupta',
+                ),
+                GhostButton(
+                  label: 'Download resume',
+                  icon: '↓',
+                  onTap: () => _downloadResume(context),
+                  semanticLabel: 'Download the resume as a PDF',
                 ),
                 _CopyEmail(
                   onCopied: () {

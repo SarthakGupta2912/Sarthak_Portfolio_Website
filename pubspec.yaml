@@ -11,8 +11,10 @@ dependencies:
     sdk: flutter
   # Used directly to resize the WebGL canvas to the scene's render scale.
   flutter_angle: ^0.4.2
+  pdf: ^3.12.0
   three_js: ^0.3.0
   url_launcher: ^6.3.2
+  web: ^1.1.1
 
 dev_dependencies:
   flutter_test:
