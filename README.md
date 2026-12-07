@@ -121,9 +121,9 @@ link factual — the page intentionally shows only verifiable information.
   when it returns (guarded against crash loops); restarting Brave, resetting
   `brave://flags`, clearing the shader cache or updating Brave and the
   graphics driver restores it when the GPU process stays down.
-- A lost WebGL context (GPU reset or driver crash) switches to Lite immediately;
-  otherwise Flutter would continue repainting in software and scrolling would
-  become unusable.
+- A lost WebGL context (GPU reset or driver crash) gets a short grace period
+  for Chromium to restore it; if it does not come back, the site switches to
+  Lite instead of letting Flutter repaint in software forever.
 - The app ships its own CanvasKit, fonts and symbols, and deliberately does not
   register Flutter's legacy service worker. That removes the two common causes
   of a blank page in Brave/Safari (blocked third-party assets and a stale cached
