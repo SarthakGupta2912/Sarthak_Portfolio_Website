@@ -35,13 +35,13 @@ class ResumeProject {
     required this.title,
     required this.subtitle,
     required this.bullets,
-    this.links = const [],
+    this.link,
   });
 
   final String title;
   final String subtitle;
   final List<String> bullets;
-  final List<ResumeLink> links;
+  final ResumeLink? link;
 }
 
 /// One "label: items" line under Core Skills.
@@ -52,7 +52,7 @@ class ResumeSkill {
   final String items;
 }
 
-/// Everything the PDF renders, derived from the live portfolio content.
+/// Everything the PDF renders.
 class ResumeData {
   const ResumeData({
     required this.name,
@@ -64,6 +64,7 @@ class ResumeData {
     required this.skills,
     required this.jobs,
     required this.projects,
+    required this.additionalProject,
     required this.education,
     required this.achievements,
   });
@@ -77,17 +78,20 @@ class ResumeData {
   final List<ResumeSkill> skills;
   final List<ResumeJob> jobs;
   final List<ResumeProject> projects;
+  final String additionalProject;
   final List<String> education;
   final List<String> achievements;
 }
 
+const _portfolioPath = 'https://sarthakgupta2912.github.io/Sarthak_Portfolio_Website/';
+
 const _education = [
-  'Master of Computer Applications (MCA)  |  Panjab University  |  2022 - 2024',
-  'Bachelor of Computer Applications (BCA)  |  Rayat Bahra University  |  2019 - 2022',
+  ('Master of Computer Applications (MCA)', 'Panjab University', '2022 - 2024'),
+  ('Bachelor of Computer Applications (BCA)', 'Rayat Bahra University', '2019 - 2022'),
 ];
 
 const _achievements = [
-  'Shipped production applications to Google Play Store, including the live AI app PathKosh and the LIMS billing app.',
+  'Shipped production applications to Google Play Store, including the live AI app PathKosh and the LIMS billing app, both available on Google Play.',
   'Built four portfolio projects spanning on-device AI, LLM applications, offline-first billing and Flutter Web.',
   'Won 1st position in Chess (Boys) at Khelotsav, the 10th Annual Sports Meet of Panjab University Swami Sarvanand Giri Regional Centre, Hoshiarpur.',
   'Secured 2nd position at the Chess Competition, IFB Point, Panchkula.',
@@ -121,10 +125,9 @@ const _skills = [
   ),
 ];
 
-/// Resume-level detail for each company on the site. The company, role and
-/// period still come from [PortfolioContent.experience], so a new job appears
-/// automatically (with its site bullets); these richer bullets are used for
-/// the jobs that have them.
+/// Resume-level detail for each company on the site. Company, role and period
+/// come from [PortfolioContent.experience], so the section always follows the
+/// live portfolio.
 const _jobDetail = <String, List<String>>{
   'BigVision Software Services': [
     'Led Flutter front-end development for production mobile apps, partnering with Node.js and PHP teams to accelerate feature delivery by 25%.',
@@ -140,31 +143,6 @@ const _jobDetail = <String, List<String>>{
   ],
   'K12 Techno Services': [
     'Developed educational game logic and gameplay features in Unity/C# with designers, focusing on engaging user experience and performance.',
-  ],
-};
-
-/// Resume-level detail for the shipped builds, keyed by project title.
-const _projectDetail = <String, List<String>>{
-  'Fridge Roulette': [
-    'Built a 100% on-device AI pipeline: two YOLO detectors and ML Kit OCR identify ingredients from one fridge photo, then a Qwen2.5 0.5B LLM streams kid-safe recipes token by token via MediaPipe.',
-    'Combined COCO and FoodSeg103 detectors with a 96-food catalog; photos never leave the phone, with no account, ads or analytics.',
-    'Engineered a multi-pass scan (full photo, nine overlapping close-ups and a package-label pass) with bounding boxes and per-food confidence thresholds.',
-    'Built as a fully offline Android app with zero network dependency during normal use.',
-    'Added a one-time 521 MB model download with foreground progress, CPU-first Qwen inference, stop/release controls and a Quick Chef fallback.',
-  ],
-  'PathKosh': [
-    "Published Android app that turns a learner's goal, level and timeline into a prerequisite-ordered skill tree with difficulty, time estimates and XP.",
-    'Designed a model-agnostic LLM layer through OpenRouter with bring-your-own-key access, model switching and failover; supports English and Hindi.',
-    'Built the Forge AI chat experience for doubts, next-step guidance and goal-specific coaching inside each roadmap.',
-    'Implemented local persistence for active roadmaps, XP and progress so learners can continue later.',
-    'Live on Google Play with a published privacy policy and a no-data-collection declaration.',
-  ],
-  'LIMS': [
-    'Built a local-first billing and order desk with SQLite as the source of truth, plus PDF invoice generation, templates, role-based profiles and delta sync between devices.',
-    'Enabled QR-paired hotspot ordering so customers can browse the menu, place orders and track pickup over the local network without a cloud backend.',
-    'Runs on Android and Windows from a shared Flutter codebase.',
-    'Built a responsive shopkeeper dashboard with revenue, pending amounts, invoice/product counts, recent activity and order-status filters.',
-    'Implemented Wi-Fi Direct/local-network discovery with reconnect handling and foreground connection support, plus Shopkeeper/Customer profiles on one device.',
   ],
 };
 
@@ -195,7 +173,7 @@ int _monthsInPeriod(String period, DateTime now) {
 
 /// Total months across every entry in [PortfolioContent.experience], counted
 /// from the periods on the site so the summary's experience claim ages with
-/// the visitor's calendar instead of being hardcoded.
+/// the calendar instead of being hardcoded.
 int resumeExperienceMonths(DateTime now) {
   var months = 0;
   for (final entry in PortfolioContent.experience) {
@@ -204,73 +182,77 @@ int resumeExperienceMonths(DateTime now) {
   return months;
 }
 
-/// "3+ years" (or "N+ months" for the first year).
+/// "3+ years" (or "N+ months" during the first year).
 String resumeExperienceLabel(DateTime now) {
   final months = resumeExperienceMonths(now);
   if (months < 12) return '$months+ months';
   return '${months ~/ 12}+ years';
 }
 
-/// Builds the content of the resume from [PortfolioContent].
-ResumeData buildResumeData({DateTime? now, bool compact = false}) {
+/// Builds the content of the resume.
+ResumeData buildResumeData({DateTime? now}) {
   final profile = PortfolioContent.profile;
-  final date = now ?? DateTime.now();
-  final experience = resumeExperienceLabel(date);
+  final experience = resumeExperienceLabel(now ?? DateTime.now());
 
-  final jobs = <ResumeJob>[
-    for (final entry in PortfolioContent.experience)
-      ResumeJob(
-        role: entry.role,
-        company: entry.company,
-        period: entry.period,
-        bullets: (_jobDetail[entry.company] ?? entry.points)
-            .take(compact ? 3 : 6)
-            .toList(),
-      ),
-  ];
-
-  const projectOrder = ['Fridge Roulette', 'PathKosh', 'LIMS'];
-  final projects = <ResumeProject>[];
-  for (final title in projectOrder) {
-    for (final project in PortfolioContent.projects) {
-      if (project.title != title) continue;
-      final links = <ResumeLink>[
-        for (final link in project.links)
-          ResumeLink(
-            link.url.contains('play.google.com')
-                ? 'Google Play'
-                : link.url.contains('github.com')
-                ? 'GitHub'
-                : link.label,
-            link.url,
-          ),
-      ];
-      projects.add(
-        ResumeProject(
-          title: project.title,
-          subtitle: '${project.tagline}  |  ${project.tags.join(', ')}',
-          bullets: (_projectDetail[project.title] ?? project.highlights)
-              .take(compact ? 2 : 5)
-              .toList(),
-          links: links,
-        ),
-      );
-    }
-  }
-  projects.add(
+  final projects = <ResumeProject>[
     ResumeProject(
-      title: 'Portfolio Website',
-      subtitle: 'Flutter Web  |  GitHub Pages',
-      bullets: [
+      title: 'Fridge Roulette - On-Device AI Cooking Game',
+      subtitle: 'Flutter, MediaPipe, LiteRT, YOLO, ML Kit OCR  |  Android',
+      bullets: const [
+        'Built a 100% on-device AI pipeline: two YOLO detectors and ML Kit OCR identify ingredients from one fridge photo, then a Qwen2.5 0.5B LLM streams kid-safe recipes token by token via MediaPipe.',
+        'Combined COCO and FoodSeg103 detectors with a 96-food catalog; photos never leave the phone, with no account, ads or analytics.',
+        'Engineered a multi-pass scan (full photo, nine overlapping close-ups and a package-label pass) with bounding boxes and per-food confidence thresholds.',
+        'Built as a fully offline Android app with zero network dependency during normal use.',
+        'Added a one-time 521 MB model download with foreground progress, CPU-first Qwen inference, stop/release controls and a Quick Chef fallback.',
+      ],
+      link: const ResumeLink(
+        'Fridge Roulette',
+        'https://github.com/SarthakGupta2912/Fridge-Roulette',
+      ),
+    ),
+    ResumeProject(
+      title: 'PathKosh - AI Skill-Tree & Learning Roadmap App',
+      subtitle: 'Flutter, OpenRouter LLM APIs, Google Play  |  Live',
+      bullets: const [
+        "Published Android app that turns a learner's goal, level and timeline into a prerequisite-ordered skill tree with difficulty, time estimates and XP.",
+        'Designed a model-agnostic LLM layer through OpenRouter with bring-your-own-key access, model switching and failover; supports English and Hindi.',
+        'Built the Forge AI chat experience for doubts, next-step guidance and goal-specific coaching inside each roadmap.',
+        'Implemented local persistence for active roadmaps, XP and progress so learners can continue later.',
+        'Live on Google Play with a published privacy policy and a no-data-collection declaration.',
+      ],
+      link: const ResumeLink(
+        'PathKosh',
+        'https://play.google.com/store/apps/details?id=com.Sarthak.pathkosh',
+      ),
+    ),
+    ResumeProject(
+      title: 'LIMS - Offline-First Billing & Ordering Platform',
+      subtitle: 'Flutter, SQLite, Wi-Fi Direct  |  Android, Windows  |  GitHub',
+      bullets: const [
+        'Built a local-first billing and order desk with SQLite as the source of truth, plus PDF invoice generation, templates, role-based profiles and delta sync between devices.',
+        'Enabled QR-paired hotspot ordering so customers can browse the menu, place orders and track pickup over the local network without a cloud backend.',
+        'Runs on Android and Windows from a shared Flutter codebase.',
+        'Built a responsive shopkeeper dashboard with revenue, pending amounts, invoice/product counts, recent activity and order-status filters.',
+        'Implemented Wi-Fi Direct/local-network discovery with reconnect handling and foreground connection support, plus Shopkeeper/Customer profiles on one device.',
+      ],
+      link: const ResumeLink(
+        'LIMS',
+        'https://play.google.com/store/apps/details?id=com.Sarthak.lims',
+      ),
+    ),
+    ResumeProject(
+      title: 'Portfolio Website - Flutter Web',
+      subtitle: 'Flutter Web, GitHub Pages',
+      bullets: const [
         'Designed and deployed a responsive personal portfolio with custom theming, animation and project case studies.',
       ],
-      links: [ResumeLink('Portfolio', profile.portfolio)],
+      link: const ResumeLink('Portfolio Website', _portfolioPath),
     ),
-  );
+  ];
 
   return ResumeData(
     name: profile.name,
-    headline: 'Software Engineer  |  AI Developer',
+    headline: 'Software Developer  |  AI Application Developer',
     email: profile.email,
     location: profile.location,
     links: [
@@ -279,26 +261,58 @@ ResumeData buildResumeData({DateTime? now, bool compact = false}) {
       ResumeLink('Portfolio', profile.portfolio),
     ],
     summary:
-        'Software Engineer and AI developer with $experience of experience building and '
+        'Flutter and mobile app developer with $experience of experience building and '
         'shipping production applications for Android, iOS and Windows. Specializes in '
         'offline-first architecture and on-device AI, with hands-on experience integrating '
         'OpenAI and OpenRouter large language models (LLMs), RAG pipelines, YOLO/ML Kit '
         'vision and MediaPipe/LiteRT inference into real products. Published apps to Google '
-        'Play Store and built PathKosh (live AI learning-roadmap app) and Fridge Roulette '
-        '(fully on-device AI game). Strong in Dart, clean architecture, REST APIs, SQLite, '
-        'performance optimization and CI/CD.',
+        'Play Store, and built PathKosh (live AI learning-roadmap app) and Fridge Roulette '
+        '(fully on-device AI game). Strong in Dart, clean architecture, REST APIs, Firebase, '
+        'SQLite, performance optimization and CI/CD.',
     skills: _skills,
-    jobs: jobs,
+    jobs: [
+      for (final entry in PortfolioContent.experience)
+        ResumeJob(
+          role: entry.role,
+          company: entry.company,
+          period: entry.period,
+          bullets: _jobDetail[entry.company] ?? entry.points,
+        ),
+    ],
     projects: projects,
-    education: _education,
-    achievements: compact ? _achievements.take(3).toList() : _achievements,
+    additionalProject:
+        'Disk Scheduling Algorithms Visualizer (Unity, C#): interactive FCFS, SSTF, SCAN and C-SCAN simulator with real-time animation and step-by-step playback.',
+    education: [
+      for (final (degree, school, years) in _education)
+        '$degree  |  $school  |  $years',
+    ],
+    achievements: _achievements,
   );
 }
 
-const _body = pw.TextStyle(fontSize: 8.8, height: 1.28);
-const _bulletStyle = pw.TextStyle(fontSize: 8.8, height: 1.28);
-const _meta = pw.TextStyle(fontSize: 8.2, color: PdfColors.grey700);
-const _linkColor = PdfColor.fromInt(0xFF1F4E79);
+// Reference typography: Arial-like Helvetica at the sizes in the attached PDF.
+const _bodySize = 9.6;
+const _lineHeight = 1.45;
+const _ink = PdfColors.black;
+const _meta = pw.TextStyle(fontSize: _bodySize, height: _lineHeight);
+final _linkStyle = pw.TextStyle(
+  fontSize: _bodySize,
+  height: _lineHeight,
+  color: PdfColor.fromInt(0xFF1F4E79),
+);
+final _projectTitle = pw.TextStyle(
+  fontSize: _bodySize,
+  height: _lineHeight,
+  fontWeight: pw.FontWeight.bold,
+  color: PdfColor.fromInt(0xFF1A5F8B),
+);
+const _margin = pw.EdgeInsets.fromLTRB(47, 36, 47, 36);
+
+pw.TextStyle _bold(double size) => pw.TextStyle(
+  fontSize: size,
+  fontWeight: pw.FontWeight.bold,
+  height: _lineHeight,
+);
 
 /// The standard PDF fonts are the most reliably parsed by ATS software, but
 /// they only cover Latin-1. Fold the typographic characters used on the site
@@ -316,24 +330,22 @@ String _ascii(String value) {
       .replaceAll('\u00a0', ' ');
 }
 
-pw.TextStyle _boldStyle(double size) =>
-    pw.TextStyle(fontSize: size, fontWeight: pw.FontWeight.bold);
-
 pw.Widget _sectionTitle(String title) {
   return pw.Container(
-    margin: const pw.EdgeInsets.only(top: 9, bottom: 4),
-    padding: const pw.EdgeInsets.only(bottom: 1.5),
+    margin: const pw.EdgeInsets.only(top: 13, bottom: 6),
+    padding: const pw.EdgeInsets.only(bottom: 2.5),
     decoration: const pw.BoxDecoration(
       border: pw.Border(
-        bottom: pw.BorderSide(width: 0.7, color: PdfColors.grey600),
+        bottom: pw.BorderSide(width: 0.8, color: PdfColors.grey600),
       ),
     ),
     child: pw.Text(
       title.toUpperCase(),
       style: pw.TextStyle(
-        fontSize: 9.6,
+        fontSize: 10,
         fontWeight: pw.FontWeight.bold,
-        letterSpacing: 0.7,
+        letterSpacing: 0.4,
+        color: _ink,
       ),
     ),
   );
@@ -341,12 +353,15 @@ pw.Widget _sectionTitle(String title) {
 
 pw.Widget _bullet(String text) {
   return pw.Padding(
-    padding: const pw.EdgeInsets.only(bottom: 1.4),
+    padding: const pw.EdgeInsets.only(bottom: 2.2),
     child: pw.Row(
       crossAxisAlignment: pw.CrossAxisAlignment.start,
       children: [
-        pw.SizedBox(width: 9, child: pw.Text('-', style: _bulletStyle)),
-        pw.Expanded(child: pw.Text(_ascii(text), style: _bulletStyle)),
+        pw.SizedBox(
+          width: 12,
+          child: pw.Text('-', style: _meta),
+        ),
+        pw.Expanded(child: pw.Text(_ascii(text), style: _meta)),
       ],
     ),
   );
@@ -363,17 +378,10 @@ pw.Widget _richLine(List<(String, pw.TextStyle)> parts) {
   );
 }
 
-pw.Widget _link(String label, String url) {
+pw.Widget _link(String label, String url, {pw.TextStyle? style}) {
   return pw.UrlLink(
     destination: url,
-    child: pw.Text(
-      label,
-      style: _meta.copyWith(
-        color: _linkColor,
-        decoration: pw.TextDecoration.underline,
-        decorationColor: _linkColor,
-      ),
-    ),
+    child: pw.Text(label, style: style ?? _linkStyle),
   );
 }
 
@@ -384,131 +392,180 @@ int resumePageCount(Uint8List bytes) {
   return RegExp(r'/Type\s*/Page(?!s)').allMatches(text).length;
 }
 
-Future<Uint8List> _render({required bool compact, DateTime? now}) async {
-  final data = buildResumeData(compact: compact, now: now);
+pw.Widget _header(ResumeData data) {
+  return pw.Column(
+    crossAxisAlignment: pw.CrossAxisAlignment.center,
+    children: [
+      pw.Text(
+        _ascii(data.name),
+        style: pw.TextStyle(
+          fontSize: 24,
+          fontWeight: pw.FontWeight.bold,
+          color: _ink,
+        ),
+      ),
+      pw.SizedBox(height: 1),
+      pw.Text(
+        _ascii(data.headline),
+        style: pw.TextStyle(
+          fontSize: 10.2,
+          fontWeight: pw.FontWeight.bold,
+          color: _ink,
+        ),
+      ),
+      pw.SizedBox(height: 3),
+      pw.Wrap(
+        alignment: pw.WrapAlignment.center,
+        crossAxisAlignment: pw.WrapCrossAlignment.center,
+        spacing: 3,
+        children: [
+          _link(data.email, 'mailto:${data.email}'),
+          pw.Text('  |  ${_ascii(data.location)}', style: _meta),
+        ],
+      ),
+      pw.SizedBox(height: 1),
+      pw.Wrap(
+        alignment: pw.WrapAlignment.center,
+        crossAxisAlignment: pw.WrapCrossAlignment.center,
+        spacing: 6,
+        children: [
+          for (var i = 0; i < data.links.length; i++) ...[
+            if (i > 0) pw.Text('|', style: _meta),
+            _link(data.links[i].label, data.links[i].url),
+          ],
+        ],
+      ),
+    ],
+  );
+}
+
+pw.Widget _experienceSection(ResumeData data) {
+  return pw.Column(
+    crossAxisAlignment: pw.CrossAxisAlignment.start,
+    children: [
+      _sectionTitle('Work Experience'),
+      for (final job in data.jobs) ...[
+        _richLine([
+          (job.role, _bold(9.4)),
+          ('  |  ${job.company}  |  ${job.period}', _meta),
+        ]),
+        pw.SizedBox(height: 2),
+        for (final bullet in job.bullets) _bullet(bullet),
+        pw.SizedBox(height: 5),
+      ],
+    ],
+  );
+}
+
+pw.Widget _projectBlock(ResumeProject project) {
+  final title = project.link == null
+      ? pw.Text(_ascii(project.title), style: _projectTitle)
+      : pw.UrlLink(
+          destination: project.link!.url,
+          child: pw.Text(_ascii(project.title), style: _projectTitle),
+        );
+  return pw.Column(
+    crossAxisAlignment: pw.CrossAxisAlignment.start,
+    children: [
+      pw.Row(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: [
+          title,
+          pw.Expanded(
+            child: pw.Text(
+              _ascii('  |  ${project.subtitle}'),
+              style: _meta,
+            ),
+          ),
+        ],
+      ),
+      pw.SizedBox(height: 2),
+      for (final bullet in project.bullets) _bullet(bullet),
+      pw.SizedBox(height: 5),
+    ],
+  );
+}
+
+Future<Uint8List> _render({DateTime? now}) async {
+  final data = buildResumeData(now: now);
   final document = pw.Document(
     title: '${data.name} - Resume',
     author: data.name,
-    subject: 'Software Engineer and AI Developer resume',
+    subject: 'Software Developer and AI Application Developer resume',
     keywords:
         'Flutter, Dart, Android, iOS, Windows, AI, LLM, RAG, on-device AI, '
         'MediaPipe, LiteRT, YOLO, ML Kit, SQLite, REST APIs',
     creator: 'sarthakgupta2912.github.io',
   );
+  final theme = pw.ThemeData.withFont(
+    base: pw.Font.helvetica(),
+    bold: pw.Font.helveticaBold(),
+    italic: pw.Font.helveticaOblique(),
+    boldItalic: pw.Font.helveticaBoldOblique(),
+  );
 
+  // Page 1 mirrors the reference PDF: header, summary, skills and experience.
   document.addPage(
-    pw.MultiPage(
+    pw.Page(
       pageFormat: PdfPageFormat.a4,
-      margin: const pw.EdgeInsets.fromLTRB(38, 30, 38, 30),
-      theme: pw.ThemeData.withFont(
-        base: pw.Font.helvetica(),
-        bold: pw.Font.helveticaBold(),
-        italic: pw.Font.helveticaOblique(),
-        boldItalic: pw.Font.helveticaBoldOblique(),
+      margin: _margin,
+      theme: theme,
+      build: (context) => pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: [
+          _header(data),
+          _sectionTitle('Professional Summary'),
+          pw.Text(_ascii(data.summary), style: _meta),
+          _sectionTitle('Core Skills'),
+          for (final skill in data.skills)
+            pw.Padding(
+              padding: const pw.EdgeInsets.only(bottom: 2),
+              child: _richLine([
+                ('${skill.label}: ', _bold(_bodySize)),
+                (skill.items, _meta),
+              ]),
+            ),
+          _experienceSection(data),
+        ],
       ),
-      build: (context) => [
-        pw.Column(
-          crossAxisAlignment: pw.CrossAxisAlignment.center,
-          children: [
-            pw.Text(
-              _ascii(data.name.toUpperCase()),
-              style: pw.TextStyle(
-                fontSize: 21,
-                fontWeight: pw.FontWeight.bold,
-                letterSpacing: 0.8,
-              ),
-            ),
-            pw.SizedBox(height: 1),
-            pw.Text(
-              _ascii(data.headline),
-              style: pw.TextStyle(fontSize: 10.4, color: PdfColors.grey800),
-            ),
-            pw.SizedBox(height: 3),
-            pw.Wrap(
-              alignment: pw.WrapAlignment.center,
-              crossAxisAlignment: pw.WrapCrossAlignment.center,
-              spacing: 3,
-              children: [
-                _link(data.email, 'mailto:${data.email}'),
-                pw.Text('  |  ${_ascii(data.location)}', style: _meta),
-              ],
-            ),
-            pw.SizedBox(height: 2),
-            pw.Wrap(
-              alignment: pw.WrapAlignment.center,
-              crossAxisAlignment: pw.WrapCrossAlignment.center,
-              spacing: 6,
-              children: [
-                for (var i = 0; i < data.links.length; i++) ...[
-                  if (i > 0) pw.Text('|', style: _meta),
-                  _link(data.links[i].label, data.links[i].url),
-                ],
-              ],
-            ),
-          ],
-        ),
-        _sectionTitle('Professional Summary'),
-        pw.Text(_ascii(data.summary), style: _body),
-        _sectionTitle('Core Skills'),
-        for (final skill in data.skills)
-          pw.Padding(
-            padding: const pw.EdgeInsets.only(bottom: 1.6),
-            child: _richLine([
-              ('${skill.label}: ', _boldStyle(8.8)),
-              (skill.items, _body),
-            ]),
-          ),
-        _sectionTitle('Work Experience'),
-        for (final job in data.jobs) ...[
+    ),
+  );
+
+  // Page 2: projects, education and achievements.
+  document.addPage(
+    pw.Page(
+      pageFormat: PdfPageFormat.a4,
+      margin: _margin,
+      theme: theme,
+      build: (context) => pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: [
+          _sectionTitle('Selected Projects'),
+          for (final project in data.projects) _projectBlock(project),
           _richLine([
-            (job.role, _boldStyle(9.1)),
-            ('  |  ${job.company}  |  ${job.period}', _meta),
+            ('Additional Project', _bold(9.4)),
           ]),
-          pw.SizedBox(height: 1.5),
-          for (final bullet in job.bullets) _bullet(bullet),
-          pw.SizedBox(height: 4),
-        ],
-        _sectionTitle('Selected Projects'),
-        for (final project in data.projects) ...[
-          _richLine([
-            (project.title, _boldStyle(9)),
-            ('  -  ${project.subtitle}', _meta),
-          ]),
-          if (project.links.isNotEmpty) ...[
-            pw.SizedBox(height: 1),
-            pw.Wrap(
-              spacing: 8,
-              crossAxisAlignment: pw.WrapCrossAlignment.center,
-              children: [
-                for (final link in project.links) _link(link.label, link.url),
-              ],
+          pw.SizedBox(height: 2),
+          _bullet(data.additionalProject),
+          pw.SizedBox(height: 5),
+          _sectionTitle('Education'),
+          for (final line in data.education)
+            pw.Padding(
+              padding: const pw.EdgeInsets.only(bottom: 1.5),
+              child: pw.Text(_ascii(line), style: _meta),
             ),
-          ],
-          pw.SizedBox(height: 1.5),
-          for (final bullet in project.bullets) _bullet(bullet),
-          pw.SizedBox(height: 4),
+          _sectionTitle('Achievements'),
+          for (final line in data.achievements) _bullet(line),
         ],
-        _sectionTitle('Education'),
-        for (final line in data.education)
-          pw.Padding(
-            padding: const pw.EdgeInsets.only(bottom: 1.5),
-            child: pw.Text(_ascii(line), style: _body),
-          ),
-        _sectionTitle('Achievements'),
-        for (final line in data.achievements) _bullet(line),
-      ],
+      ),
     ),
   );
 
   return document.save();
 }
 
-/// Builds the ATS-friendly, at-most-two-page resume PDF.
+/// Builds the ATS-friendly resume PDF in the reference layout.
 ///
-/// The full version is tried first; if the live content ever grows past two
-/// pages, a compact version (fewer bullets) is generated instead.
-Future<Uint8List> buildResumePdf({DateTime? now}) async {
-  final full = await _render(compact: false, now: now);
-  if (resumePageCount(full) <= 2) return full;
-  return _render(compact: true, now: now);
-}
+/// The experience years in the summary are derived from the periods in
+/// [PortfolioContent.experience] at the moment of download.
+Future<Uint8List> buildResumePdf({DateTime? now}) => _render(now: now);
