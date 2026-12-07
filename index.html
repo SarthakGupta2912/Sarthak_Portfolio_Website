@@ -1435,19 +1435,61 @@
         }
         startPerfWatch();
         startJankWatch();
-        // A GPU reset or driver crash kills every WebGL context at once.
-        // Flutter would then repaint in software and scrolling becomes
-        // unusable, so hand over to the static edition immediately.
+        // A lost context is not always fatal: after a GPU-process restart
+        // Chromium can hand the same context back and fire
+        // webglcontextrestored. Keep the app alive for a short grace period
+        // instead of dropping straight into Lite, and only fall back if the
+        // GPU really does not return. Brave in particular loses contexts when
+        // a window goes to the background or a private window opens.
+        var gpuLostAt = 0;
+        var gpuLostTimer = null;
+        function armGpuLostFallback() {
+          if (!gpuLostAt || gpuLostTimer) return;
+          var waitMs = document.hidden ? 15000 : 6000;
+          gpuLostTimer = window.setTimeout(function () {
+            gpuLostTimer = null;
+            if (!gpuLostAt) return;
+            window.__sgEnterLite('gpu');
+          }, waitMs);
+        }
         window.addEventListener(
           'webglcontextlost',
           function (event) {
             // The WebGL probe intentionally destroys its own throwaway
             // context; that loss says nothing about the running app.
             if (event && event.target && event.target.__sgProbe) return;
-            window.__sgEnterLite('gpu');
+            // Ask the browser to try to restore the context instead of
+            // retiring it. The app owners (Flutter, three.js) do the actual
+            // restore handling.
+            if (event && event.cancelable) event.preventDefault();
+            if (!gpuLostAt) gpuLostAt = nowMs();
+            armGpuLostFallback();
           },
           { capture: true }
         );
+        window.addEventListener(
+          'webglcontextrestored',
+          function (event) {
+            if (event && event.target && event.target.__sgProbe) return;
+            gpuLostAt = 0;
+            if (gpuLostTimer) {
+              window.clearTimeout(gpuLostTimer);
+              gpuLostTimer = null;
+            }
+          },
+          { capture: true }
+        );
+        document.addEventListener('visibilitychange', function () {
+          if (document.hidden || !gpuLostAt) return;
+          // Coming back to the tab: shorten a long background grace period to
+          // the normal one and give the GPU process a fresh window.
+          if (gpuLostTimer) {
+            window.clearTimeout(gpuLostTimer);
+            gpuLostTimer = null;
+          }
+          gpuLostAt = nowMs();
+          armGpuLostFallback();
+        });
       }, { once: true });
 
       window.addEventListener('error', function (event) {
