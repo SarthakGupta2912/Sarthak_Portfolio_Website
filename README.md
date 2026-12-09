@@ -174,6 +174,16 @@ cp build/web/index.html build/web/404.html
 touch build/web/.nojekyll
 ```
 
+### Resume snapshot for the Lite edition
+
+The interactive edition generates the resume PDF on demand. The static Lite
+edition (`web/index.html`) downloads `web/Sarthak_Gupta_Resume.pdf`, a snapshot
+that must be refreshed after resume content changes:
+
+```powershell
+$env:WRITE_RESUME_SNAPSHOT='1'; flutter test test/resume_snapshot_test.dart; Remove-Item Env:WRITE_RESUME_SNAPSHOT
+```
+
 ### Rollback
 
 1. Open **Actions → Deploy to GitHub Pages**.
