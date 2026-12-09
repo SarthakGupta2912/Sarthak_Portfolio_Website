@@ -10,6 +10,7 @@ import 'package:sarthak_portfolio/resume/resume_pdf.dart';
 /// `WRITE_RESUME_SNAPSHOT=1 flutter test test/resume_snapshot_test.dart`
 /// (on PowerShell: `$env:WRITE_RESUME_SNAPSHOT='1'; flutter test ...`).
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   test('resume snapshot for the Lite edition is a two-page PDF', () async {
     final bytes = await buildResumePdf();
     expect(resumePageCount(bytes), 2);
