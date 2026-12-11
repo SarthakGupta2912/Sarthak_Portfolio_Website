@@ -43,3 +43,7 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Demo recorder tooling (tool/record-demo)
+tool/record-demo/node_modules/
+tool/record-demo/work/

@@ -148,14 +148,37 @@ class PortfolioWorld {
     _contact.group.visible = contactVisible;
 
     if (heroVisible) {
-      final heroScale = portrait ? 0.46 : (aspect < 1.2 ? 0.74 : 1.0);
+      // Portrait hero layouts stack the headline across the middle of the
+      // screen, so the particle name moves down into the empty lower zone
+      // (below the buttons/hint row) instead of sitting behind the text.
+      // The scale tracks aspect so the word always fits the narrow width.
+      final heroScale = portrait
+          ? math.min(0.5, aspect * 0.95)
+          : (aspect < 1.2 ? 0.74 : 1.0);
       _hero.group.scale.setValues(heroScale, heroScale, heroScale);
+      _hero.group.position.y = portrait ? -2.6 : 4.1;
       _hero.update(_time, _local(raw, 0));
     }
     if (aboutVisible) _about.update(_time, _local(raw, 1));
     if (projectsVisible) _projects.update(_time, _local(raw, 2));
     if (skillsVisible) _skills.update(_time, _local(raw, 3));
-    if (chessVisible) _chess.update(_time, _local(raw, 4));
+    if (chessVisible) {
+      // Portrait stacks the copy across the top, so drop and shrink the
+      // board into the free lower area instead of centering it behind
+      // the paragraph and tags. The scale tracks aspect (the board
+      // overflows the narrow horizontal FOV otherwise) and very narrow
+      // viewports drop it further, clear of the stacked copy.
+      if (portrait) {
+        final chessScale = math.min(0.85, math.max(0.45, aspect * 1.05));
+        _chess.group.scale.setValues(chessScale, chessScale, chessScale);
+        final drop = (0.75 - aspect).clamp(0.0, 0.4) * 3.5;
+        _chess.group.position.y = -3.6 - drop;
+      } else {
+        _chess.group.scale.setValues(1, 1, 1);
+        _chess.group.position.y = -0.8;
+      }
+      _chess.update(_time, _local(raw, 4));
+    }
     if (contactVisible) _contact.update(_time, _local(raw, 5));
     _dust.update(_time);
   }

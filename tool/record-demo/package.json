@@ -1,0 +1,14 @@
+{
+  "name": "record-demo",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Automated LinkedIn demo video recorder for the portfolio site (headed Chrome + ffmpeg gdigrab).",
+  "type": "module",
+  "scripts": {
+    "record": "node record.mjs",
+    "probe": "node probe.mjs"
+  },
+  "dependencies": {
+    "playwright": "^1.49.0"
+  }
+}
