@@ -4,8 +4,18 @@ import 'package:flutter/services.dart';
 import '../../content/content.dart';
 import '../../core/palette.dart';
 import '../links.dart';
-import '../project_detail.dart';
+// Deferred: the case-file overlay only opens on tap, so its code stays
+// out of the first-load bundle until a card is tapped.
+import '../project_detail.dart' deferred as project_detail_lib;
 import '../section_frame.dart';
+
+/// Loads the case-file overlay chunk on first tap, then opens it. The
+/// load is a single small fetch; the tap simply waits for it.
+Future<void> _openProjectDetail(BuildContext context, ProjectEntry project) async {
+  await project_detail_lib.loadLibrary();
+  if (!context.mounted) return;
+  await project_detail_lib.showProjectDetail(context, project);
+}
 
 class ProjectsSection extends StatelessWidget {
   const ProjectsSection({super.key});
@@ -270,7 +280,7 @@ class _ProjectCardState extends State<_ProjectCard> {
                         key: ValueKey('case-${project.title}'),
                         label: 'Case file',
                         icon: '+',
-                        onTap: () => showProjectDetail(context, project),
+                        onTap: () => _openProjectDetail(context, project),
                         semanticLabel: 'Open the ${project.title} case file',
                       ),
                       for (final link in project.links)

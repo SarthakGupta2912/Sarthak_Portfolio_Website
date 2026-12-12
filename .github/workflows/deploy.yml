@@ -42,7 +42,11 @@ jobs:
         run: flutter test
 
       - name: Build web
-        run: flutter build web --release --base-href ${{ env.BASE_HREF }} --no-web-resources-cdn
+        # --wasm ships both the dart2wasm+skwasm entry (used when the
+        # browser supports WasmGC) and the dart2js+CanvasKit fallback,
+        # so older engines still boot while capable ones get the
+        # smaller, faster engine.
+        run: flutter build web --release --wasm --base-href ${{ env.BASE_HREF }} --no-web-resources-cdn
 
       - name: Configure Pages
         uses: actions/configure-pages@v5

@@ -4,7 +4,9 @@ import 'package:flutter/services.dart';
 import '../../content/content.dart';
 import '../../core/palette.dart';
 import '../../resume/resume_download.dart';
-import '../../resume/resume_pdf.dart';
+// Deferred: the PDF generator (and the `pdf` package) only runs when the
+// visitor taps Download resume, so it stays out of the first-load bundle.
+import '../../resume/resume_pdf.dart' deferred as resume_pdf_lib;
 import '../links.dart';
 import '../section_frame.dart';
 
@@ -13,7 +15,9 @@ import '../section_frame.dart';
 Future<void> _downloadResume(BuildContext context) async {
   final messenger = ScaffoldMessenger.maybeOf(context);
   try {
-    final bytes = await buildResumePdf();
+    await resume_pdf_lib.loadLibrary();
+    if (!context.mounted) return;
+    final bytes = await resume_pdf_lib.buildResumePdf();
     downloadPdf(bytes, 'Sarthak_Gupta_Resume.pdf');
   } catch (_) {
     messenger?.showSnackBar(

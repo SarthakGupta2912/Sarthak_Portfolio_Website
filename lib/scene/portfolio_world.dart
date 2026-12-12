@@ -5,13 +5,17 @@ import 'package:three_js/three_js.dart' as three;
 import '../core/portfolio_controller.dart';
 import '../core/quality.dart';
 import 'about_station.dart';
-import 'chess_station.dart';
+// Deferred: the chess board is the fourth station travelled to, so its
+// code loads in the background once the visitor is under way (prefetch
+// from station 2) instead of weighing down the first-load bundle.
+import 'chess_station.dart' deferred as chess_station_lib;
 import 'contact_station.dart';
 import 'dust_field.dart';
 import 'hero_station.dart';
 import 'projects_station.dart';
 import 'scene_kit.dart';
 import 'skills_station.dart';
+import 'station.dart';
 
 /// Builds and animates the persistent world. All six stations exist at once;
 /// the camera travels between them along Z.
@@ -28,15 +32,15 @@ class PortfolioWorld {
     _about = AboutStation();
     _projects = ProjectsStation();
     _skills = SkillsStation();
-    _chess = ChessStation();
     _contact = ContactStation();
+    _scene = scene;
 
     scene.add(_dust.group);
     scene.add(_hero.group);
     scene.add(_about.group);
     scene.add(_projects.group);
     scene.add(_skills.group);
-    scene.add(_chess.group);
+    // The chess station joins the scene once its deferred chunk arrives.
     scene.add(_contact.group);
 
     applyProfile(profile);
@@ -44,14 +48,35 @@ class PortfolioWorld {
 
   final three.PerspectiveCamera camera;
   final PortfolioController controller;
+  late final three.Scene _scene;
 
   late final DustField _dust;
   late final HeroStation _hero;
   late final AboutStation _about;
   late final ProjectsStation _projects;
   late final SkillsStation _skills;
-  late final ChessStation _chess;
+  SceneStation? _chess;
+  bool _chessRequested = false;
   late final ContactStation _contact;
+
+  /// Starts (once) the background load of the deferred chess chunk. The
+  /// station is created and added to the scene when the chunk lands; if
+  /// the visitor jumps straight to the chess station, it pops in as soon
+  /// as the small chunk arrives.
+  void _requestChess() {
+    if (_chess != null || _chessRequested) return;
+    _chessRequested = true;
+    () async {
+      try {
+        await chess_station_lib.loadLibrary();
+        final created = chess_station_lib.ChessStation();
+        _chess = created;
+        _scene.add(created.group);
+      } catch (_) {
+        _chessRequested = false; // allow a later retry
+      }
+    }();
+  }
 
   double _time = 0;
 
@@ -144,8 +169,13 @@ class PortfolioWorld {
     _about.group.visible = aboutVisible;
     _projects.group.visible = projectsVisible;
     _skills.group.visible = skillsVisible;
-    _chess.group.visible = chessVisible;
+    _chess?.group.visible = chessVisible;
     _contact.group.visible = contactVisible;
+
+    // Prefetch the deferred chess chunk well before its station (the
+    // visitor is past Projects by then); the quality probe has long
+    // since decided by this point.
+    if (raw >= 1.5) _requestChess();
 
     if (heroVisible) {
       // Portrait hero layouts stack the headline across the middle of the
@@ -162,7 +192,8 @@ class PortfolioWorld {
     if (aboutVisible) _about.update(_time, _local(raw, 1));
     if (projectsVisible) _projects.update(_time, _local(raw, 2));
     if (skillsVisible) _skills.update(_time, _local(raw, 3));
-    if (chessVisible) {
+    final chess = _chess;
+    if (chessVisible && chess != null) {
       // Portrait stacks the copy across the top, so drop and shrink the
       // board into the free lower area instead of centering it behind
       // the paragraph and tags. The scale tracks aspect (the board
@@ -170,14 +201,14 @@ class PortfolioWorld {
       // viewports drop it further, clear of the stacked copy.
       if (portrait) {
         final chessScale = math.min(0.85, math.max(0.45, aspect * 1.05));
-        _chess.group.scale.setValues(chessScale, chessScale, chessScale);
+        chess.group.scale.setValues(chessScale, chessScale, chessScale);
         final drop = (0.75 - aspect).clamp(0.0, 0.4) * 3.5;
-        _chess.group.position.y = -3.6 - drop;
+        chess.group.position.y = -3.6 - drop;
       } else {
-        _chess.group.scale.setValues(1, 1, 1);
-        _chess.group.position.y = -0.8;
+        chess.group.scale.setValues(1, 1, 1);
+        chess.group.position.y = -0.8;
       }
-      _chess.update(_time, _local(raw, 4));
+      chess.update(_time, _local(raw, 4));
     }
     if (contactVisible) _contact.update(_time, _local(raw, 5));
     _dust.update(_time);

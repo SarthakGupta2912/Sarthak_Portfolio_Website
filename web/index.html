@@ -39,8 +39,10 @@
   <title>Sarthak Gupta | Signal in the Dark</title>
 
   <!-- No third-party runtime requests: CanvasKit, fonts and the 3D scene are
-       all served from this origin. -->
-  <link rel="preload" href="main.dart.js" as="script">
+       all served from this origin. The entrypoint itself is deliberately not
+       preloaded: the build ships both a WasmGC entry (main.dart.wasm) and a
+       JS fallback (main.dart.js), and preloading either one would waste its
+       full download on browsers that end up using the other. -->
   <link rel="preload" href="flutter_bootstrap.js" as="script">
   <link rel="preload" href="assets/assets/fonts/Inter-Regular.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="assets/assets/fonts/Inter-Bold.ttf" as="font" type="font/ttf" crossorigin>
