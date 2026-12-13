@@ -16,32 +16,34 @@ extension QualityTierInfo on QualityTier {
         QualityTier.high => const QualityProfile(
             tier: QualityTier.high,
             particles: 6000,
-            maxScale: 1,
+            maxScale: 2,
             antialias: false,
             heroPoints: 2100,
             accentPoints: 320,
             dustPoints: 3580,
-            maxScenePixels: 2400000,
+            maxScenePixels: 4200000,
           ),
         QualityTier.medium => const QualityProfile(
             tier: QualityTier.medium,
             particles: 3000,
-            maxScale: 0.9,
+            maxScale: 2,
             antialias: false,
             heroPoints: 1050,
             accentPoints: 160,
             dustPoints: 1790,
-            maxScenePixels: 1700000,
+            maxScenePixels: 2600000,
           ),
         QualityTier.low => const QualityProfile(
             tier: QualityTier.low,
             particles: 1200,
-            maxScale: 0.75,
+            maxScale: 2,
             antialias: false,
             heroPoints: 420,
             accentPoints: 70,
             dustPoints: 710,
-            maxScenePixels: 1000000,
+            // Phones have small CSS viewports, so even a full DPR-2
+            // framebuffer (390x844 CSS -> 780x1688) fits this budget.
+            maxScenePixels: 1600000,
           ),
       };
 
@@ -67,10 +69,13 @@ class QualityProfile {
   final QualityTier tier;
   final int particles;
 
-  /// Upper bound for the WebGL render scale relative to CSS pixels. The scene
-  /// is atmospheric and sits behind copy, so it never needs more than one
-  /// framebuffer pixel per CSS pixel: that keeps the fixed background cheap
-  /// even on high-DPI displays while the text stays at native sharpness.
+  /// Upper bound for the WebGL render scale relative to CSS pixels. The
+  /// framebuffer tracks the display's device pixel ratio (capped by
+  /// [maxScenePixels]) so 3D objects stay sharp on high-DPI phones and
+  /// Retina displays instead of being upscaled and blurred. The scene is
+  /// mostly points and lines over a clear colour, so a DPR-matched
+  /// framebuffer costs little fill; the FPS governor still steps the
+  /// tier (and the pixel budget) down if a device struggles.
   final double maxScale;
   final bool antialias;
   final int heroPoints;
@@ -92,10 +97,11 @@ class QualityProfile {
     final native = devicePixelRatio.isFinite && devicePixelRatio > 0
         ? devicePixelRatio
         : 1.0;
-    final scale = math.min(maxScale, math.min(native, byBudget)).clamp(0.4, 1.0);
+    final scale = math.min(maxScale, math.min(native, byBudget)).clamp(0.4, 2.0);
     // Browsers report fractional ratios such as 0.99999998 after zoom; snap
-    // those to exactly 1 so the framebuffer does not lose a pixel edge.
-    return scale > 0.99 ? 1.0 : scale;
+    // to the exact native ratio when we are already (nearly) there so the
+    // framebuffer does not lose a pixel edge.
+    return (native - scale).abs() < 0.02 ? native : scale;
   }
 }
 

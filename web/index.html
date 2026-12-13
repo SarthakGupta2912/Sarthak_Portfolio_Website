@@ -39,14 +39,36 @@
   <title>Sarthak Gupta | Signal in the Dark</title>
 
   <!-- No third-party runtime requests: CanvasKit, fonts and the 3D scene are
-       all served from this origin. The entrypoint itself is deliberately not
-       preloaded: the build ships both a WasmGC entry (main.dart.wasm) and a
-       JS fallback (main.dart.js), and preloading either one would waste its
-       full download on browsers that end up using the other. -->
+       all served from this origin. The entrypoint is preloaded only
+       conditionally (see the script below): the build ships both a WasmGC
+       entry and a JS fallback, and preloading either unconditionally
+       would waste its full download on browsers using the other. -->
   <link rel="preload" href="flutter_bootstrap.js" as="script">
   <link rel="preload" href="assets/assets/fonts/Inter-Regular.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="assets/assets/fonts/Inter-Bold.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="assets/assets/fonts/Poppins-Medium.ttf" as="font" type="font/ttf" crossorigin>
+  <script>
+    // When the browser supports WasmGC it will boot the dart2wasm+skwasm
+    // entry; preload exactly those two payloads so they start downloading
+    // with the document instead of waiting for flutter_bootstrap.js to
+    // be fetched and executed first. Browsers without WasmGC take the
+    // JS+CanvasKit fallback and skip this entirely (no wasted bytes).
+    try {
+      var gcProbe = [0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 95, 1, 120, 0];
+      if (window.WebAssembly && WebAssembly.validate(new Uint8Array(gcProbe))) {
+        ['main.dart.wasm', 'canvaskit/skwasm.wasm'].forEach(function (href) {
+          var link = document.createElement('link');
+          link.rel = 'preload';
+          link.href = href;
+          link.as = 'fetch';
+          link.type = 'application/wasm';
+          link.crossOrigin = 'anonymous';
+          link.fetchPriority = 'high';
+          document.head.appendChild(link);
+        });
+      }
+    } catch (e) { /* fall back to the bootstrap-driven load */ }
+  </script>
 
   <style>
     @font-face {
@@ -1419,12 +1441,15 @@
         script.async = true;
         document.body.appendChild(script);
 
-        // Never leave a blank page or an endless boot screen.
+        // Never leave a blank page or an endless boot screen. 9s: long
+        // enough for a slow network + weak CPU to start the engine, short
+        // enough that a genuinely stuck load reaches the Lite edition
+        // (and its instant first paint) quickly.
         window.setTimeout(function () {
           if (!booted && !document.querySelector('flt-glass-pane')) {
             showLite('boot');
           }
-        }, 12000);
+        }, 9000);
       }
 
       window.addEventListener('flutter-first-frame', function () {
